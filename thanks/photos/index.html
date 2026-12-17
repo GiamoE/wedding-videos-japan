@@ -299,15 +299,14 @@ const T = {
 };
 let lang = 'en';
 function detectLang() {
-  try { const s = localStorage.getItem('weddingLang'); if (s && T[s]) return s; } catch (_) {}
-  const n = (navigator.language || 'en').toLowerCase().slice(0, 2);
-  return T[n] ? n : 'en';
+  try { const s = localStorage.getItem('weddingLang'); if (s && T[s] && localStorage.getItem('weddingLangChosen')) return s; } catch (_) {}
+  return 'en';
 }
-function setLang(code) {
+function setLang(code, auto) {
   if (!T[code]) return;
   lang = code;
   document.documentElement.lang = code;
-  try { localStorage.setItem('weddingLang', code); } catch (_) {}
+  if (!auto) { try { localStorage.setItem('weddingLang', code); localStorage.setItem('weddingLangChosen', '1'); } catch (_) {} }
   document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.textContent.trim().toLowerCase() === code));
   document.querySelectorAll('[data-i18n]').forEach(el => { const k = el.getAttribute('data-i18n'); if (T[code][k]) el.textContent = T[code][k]; });
   if (ITEMS.length) { render(); if (lb.classList.contains('open')) paintMeta(); }
@@ -782,7 +781,7 @@ async function downloadFavs() {
 }
 
 /* ── START ────────────────────────────── */
-lang = detectLang(); setLang(lang);
+lang = detectLang(); setLang(lang, true);
 Promise.all([fetch('manifest.json').then(r => { if (!r.ok) throw 0; return r.json(); }), fetch('story.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(([m, st]) => {
   ITEMS = m.items; if (m.base) BASE = m.base;
   if (st && st.chapters && st.chapters.length) STORY = st;
