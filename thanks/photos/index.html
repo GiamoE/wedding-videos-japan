@@ -144,8 +144,13 @@ body[data-view="story"] main { max-width: none; padding: 0 0 90px; }
 .s-more:hover { background: var(--border); color: var(--text-bright); }
 
 /* select and download */
-body.selecting .tile::after { content: ''; position: absolute; right: 7px; top: 7px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid #fff; background: rgba(7,7,6,.35); box-shadow: 0 0 6px rgba(0,0,0,.6); pointer-events: none; }
-body.selecting .tile.sel::after { content: '✓'; background: var(--red, #8B1A12); border-color: #fff; color: #fff; font: 700 15px/22px system-ui, sans-serif; text-align: center; }
+.tile .ck { display: none; position: absolute; right: 0; top: 0; width: 48px; height: 48px; cursor: pointer; }
+body.selecting .tile .ck { display: block; }
+.tile .ck::after { content: ''; position: absolute; right: 7px; top: 7px; width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; background: rgba(7,7,6,.4); box-shadow: 0 0 6px rgba(0,0,0,.6); box-sizing: border-box; }
+.tile.sel .ck::after { content: '✓'; background: #8B1A12; color: #fff; font: 700 15px/24px system-ui, sans-serif; text-align: center; }
+.lb-sel { top: 66px; right: 14px; height: 42px; padding: 0 14px; font-size: 10px; letter-spacing: .14em; }
+.lb-sel[hidden] { display: none; }
+.lb-sel.on { background: #8B1A12; border-color: #8B1A12; color: #fff; }
 body.selecting .tile.sel { outline: 3px solid #8B1A12; outline-offset: -3px; }
 body.selecting .tile.sel img { opacity: .78; }
 body.selecting .tile:hover img { transform: none; }
@@ -260,6 +265,7 @@ body[data-view="wall"] .hour-h { padding: 8px 4px 3px; font-size: 14px; } body[d
   <div class="lb-top"><span id="lbCount"></span><span class="lb-q" id="lbQ"></span></div>
   <button class="lb-btn lb-dl" id="lbDl"><span aria-hidden="true">↓</span><span class="lbl" id="lbDlLbl"></span></button>
   <button class="lb-btn lb-play" id="lbPlay" aria-label="Play">▶</button>
+  <button class="lb-btn lb-sel" id="lbSel" hidden></button>
   <button class="lb-btn lb-close" id="lbClose" aria-label="Close">✕</button>
   <div class="lb-bar" id="lbBar"></div>
   <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous">‹</button>
@@ -271,7 +277,7 @@ body[data-view="wall"] .hour-h { padding: 8px 4px 3px; font-size: 14px; } body[d
 /* ── TEXT ─────────────────────────────── */
 const T = {
   en: { nav_home:'Home', nav_thanks:'Thanks', nav_photos:'Photos', eyebrow:'Our Wedding', heading:'The Story of the Day',
-        sel_btn:'↓ SELECT & DOWNLOAD', sel_hint:'Tap the photos you want to download', sel_n:'{n} selected · originals, about {s}', sel_dl:'DOWNLOAD', sel_busy:'PREPARING', sel_clear:'CLEAR', sel_done:'CLOSE', sel_max:'You can download up to 100 photos at a time', v_story:'THE STORY', v_all:'ALL PHOTOS', v_moments:'MOMENTS', v_wall:'THE WHOLE WALL', v_favs:'MY FAVOURITES', v_play:'▶ PLAY THE DAY',
+        sel_btn:'↓ SELECT & DOWNLOAD', sel_one:'○ SELECT', sel_on:'✓ SELECTED', sel_hint:'Tap the circle to select, tap the photo to enlarge', sel_hint0:'Tap the photos you want to download', sel_n:'{n} selected · originals, about {s}', sel_dl:'DOWNLOAD', sel_busy:'PREPARING', sel_clear:'CLEAR', sel_done:'CLOSE', sel_max:'You can download up to 100 photos at a time', v_story:'THE STORY', v_all:'ALL PHOTOS', v_moments:'MOMENTS', v_wall:'THE WHOLE WALL', v_favs:'MY FAVOURITES', v_play:'▶ PLAY THE DAY',
         n_story:'The day in ten chapters. Tap a photo to see it full screen and download the original.', n_all:'Every photo, chapter by chapter. Tap one to open it, then download the original in full quality.',
         n_moments:'Photos taken seconds apart are bundled. Tap a moment to step through it.', n_wall:'The whole day at a glance. Find your moment, then tap to open it.',
         n_favs:'Tap the heart on any photo to keep it here. Your favourites stay on this device.',
@@ -282,7 +288,7 @@ const T = {
         photos:'photos', videos:'videos', undated:'More Moments', undated_sub:'time unknown',
         dl:'DOWNLOAD', dl_busy:'DOWNLOADING', q_preview:'PREVIEW', q_loading:'LOADING ORIGINAL', q_original:'ORIGINAL QUALITY', q_video:'VIDEO', locale:'en-GB' },
   nl: { nav_home:'Home', nav_thanks:'Bedankt', nav_photos:"Foto's", eyebrow:'Onze Bruiloft', heading:'Het Verhaal van de Dag',
-        sel_btn:'↓ SELECTEER & DOWNLOAD', sel_hint:"Tik op de foto's die je wilt downloaden", sel_n:'{n} geselecteerd · originelen, ongeveer {s}', sel_dl:'DOWNLOAD', sel_busy:'BEZIG', sel_clear:'WISSEN', sel_done:'SLUITEN', sel_max:"Je kunt maximaal 100 foto's tegelijk downloaden", v_story:'HET VERHAAL', v_all:"ALLE FOTO'S", v_moments:'MOMENTEN', v_wall:'DE HELE WAND', v_favs:'MIJN FAVORIETEN', v_play:'▶ SPEEL DE DAG AF',
+        sel_btn:'↓ SELECTEER & DOWNLOAD', sel_one:'○ SELECTEER', sel_on:'✓ GESELECTEERD', sel_hint:'Tik op het rondje om te selecteren, op de foto om te vergroten', sel_hint0:"Tik op de foto's die je wilt downloaden", sel_n:'{n} geselecteerd · originelen, ongeveer {s}', sel_dl:'DOWNLOAD', sel_busy:'BEZIG', sel_clear:'WISSEN', sel_done:'SLUITEN', sel_max:"Je kunt maximaal 100 foto's tegelijk downloaden", v_story:'HET VERHAAL', v_all:"ALLE FOTO'S", v_moments:'MOMENTEN', v_wall:'DE HELE WAND', v_favs:'MIJN FAVORIETEN', v_play:'▶ SPEEL DE DAG AF',
         n_story:'De dag in tien hoofdstukken. Tik op een foto om hem schermvullend te zien en het origineel te downloaden.', n_all:"Alle foto's, hoofdstuk voor hoofdstuk. Tik op een foto om hem te openen en download het origineel in volle kwaliteit.",
         n_moments:"Foto's die seconden na elkaar zijn gemaakt, zijn gebundeld. Tik op een moment om erdoorheen te bladeren.", n_wall:'De hele dag in één oogopslag. Zoek je moment en tik om het te openen.',
         n_favs:'Tik op het hartje bij een foto om hem hier te bewaren. Je favorieten blijven op dit apparaat.',
@@ -293,7 +299,7 @@ const T = {
         photos:"foto's", videos:"video's", undated:'Meer Momenten', undated_sub:'tijd onbekend',
         dl:'DOWNLOAD', dl_busy:'DOWNLOADEN', q_preview:'VOORBEELD', q_loading:'ORIGINEEL LADEN', q_original:'ORIGINELE KWALITEIT', q_video:'VIDEO', locale:'nl-NL' },
   it: { nav_home:'Home', nav_thanks:'Grazie', nav_photos:'Foto', eyebrow:'Il Nostro Matrimonio', heading:'La Storia della Giornata',
-        sel_btn:'↓ SELEZIONA E SCARICA', sel_hint:'Tocca le foto che vuoi scaricare', sel_n:'{n} selezionate · originali, circa {s}', sel_dl:'SCARICA', sel_busy:'PREPARAZIONE', sel_clear:'SVUOTA', sel_done:'CHIUDI', sel_max:'Puoi scaricare fino a 100 foto alla volta', v_story:'LA STORIA', v_all:'TUTTE LE FOTO', v_moments:'MOMENTI', v_wall:'TUTTA LA PARETE', v_favs:'I MIEI PREFERITI', v_play:'▶ RIVIVI LA GIORNATA',
+        sel_btn:'↓ SELEZIONA E SCARICA', sel_one:'○ SELEZIONA', sel_on:'✓ SELEZIONATA', sel_hint:'Tocca il cerchio per selezionare, la foto per ingrandire', sel_hint0:'Tocca le foto che vuoi scaricare', sel_n:'{n} selezionate · originali, circa {s}', sel_dl:'SCARICA', sel_busy:'PREPARAZIONE', sel_clear:'SVUOTA', sel_done:'CHIUDI', sel_max:'Puoi scaricare fino a 100 foto alla volta', v_story:'LA STORIA', v_all:'TUTTE LE FOTO', v_moments:'MOMENTI', v_wall:'TUTTA LA PARETE', v_favs:'I MIEI PREFERITI', v_play:'▶ RIVIVI LA GIORNATA',
         n_story:"La giornata in dieci capitoli. Tocca una foto per vederla a tutto schermo e scaricare l'originale.", n_all:"Tutte le foto, capitolo per capitolo. Tocca una foto per aprirla e scarica l'originale in piena qualità.",
         n_moments:'Le foto scattate a pochi secondi di distanza sono raggruppate. Tocca un momento per sfogliarlo.', n_wall:"Tutta la giornata in un colpo d'occhio. Trova il tuo momento e tocca per aprirlo.",
         n_favs:'Tocca il cuore su una foto per conservarla qui. I preferiti restano su questo dispositivo.',
@@ -304,7 +310,7 @@ const T = {
         photos:'foto', videos:'video', undated:'Altri Momenti', undated_sub:'orario sconosciuto',
         dl:'SCARICA', dl_busy:'SCARICAMENTO', q_preview:'ANTEPRIMA', q_loading:'CARICO ORIGINALE', q_original:'QUALITÀ ORIGINALE', q_video:'VIDEO', locale:'it-IT' },
   vi: { nav_home:'Trang chủ', nav_thanks:'Cảm ơn', nav_photos:'Ảnh', eyebrow:'Đám Cưới Của Chúng Tôi', heading:'Câu Chuyện Ngày Cưới',
-        sel_btn:'↓ CHỌN & TẢI VỀ', sel_hint:'Chạm vào những ảnh bạn muốn tải về', sel_n:'Đã chọn {n} · bản gốc, khoảng {s}', sel_dl:'TẢI VỀ', sel_busy:'ĐANG CHUẨN BỊ', sel_clear:'XÓA', sel_done:'ĐÓNG', sel_max:'Mỗi lần tải tối đa 100 ảnh', v_story:'CÂU CHUYỆN', v_all:'TẤT CẢ ẢNH', v_moments:'KHOẢNH KHẮC', v_wall:'TOÀN CẢNH', v_favs:'ẢNH YÊU THÍCH', v_play:'▶ PHÁT LẠI NGÀY CƯỚI',
+        sel_btn:'↓ CHỌN & TẢI VỀ', sel_one:'○ CHỌN', sel_on:'✓ ĐÃ CHỌN', sel_hint:'Chạm vào vòng tròn để chọn, chạm vào ảnh để phóng to', sel_hint0:'Chạm vào những ảnh bạn muốn tải về', sel_n:'Đã chọn {n} · bản gốc, khoảng {s}', sel_dl:'TẢI VỀ', sel_busy:'ĐANG CHUẨN BỊ', sel_clear:'XÓA', sel_done:'ĐÓNG', sel_max:'Mỗi lần tải tối đa 100 ảnh', v_story:'CÂU CHUYỆN', v_all:'TẤT CẢ ẢNH', v_moments:'KHOẢNH KHẮC', v_wall:'TOÀN CẢNH', v_favs:'ẢNH YÊU THÍCH', v_play:'▶ PHÁT LẠI NGÀY CƯỚI',
         n_story:'Ngày cưới qua mười chương. Chạm vào ảnh để xem toàn màn hình và tải bản gốc.', n_all:'Tất cả ảnh, theo từng chương. Chạm vào ảnh để mở, rồi tải bản gốc với chất lượng đầy đủ.',
         n_moments:'Những ảnh chụp cách nhau vài giây được gom lại. Chạm vào một khoảnh khắc để xem lần lượt.', n_wall:'Cả ngày trong một cái nhìn. Tìm khoảnh khắc của bạn rồi chạm để mở.',
         n_favs:'Chạm vào trái tim trên ảnh để lưu vào đây. Ảnh yêu thích được lưu trên thiết bị này.',
@@ -386,6 +392,12 @@ function paintSel() {
   document.getElementById('selTxt').textContent = selWarn ? t.sel_max : list.length ? t.sel_n.replace('{n}', list.length).replace('{s}', fmtSize(size)) : t.sel_hint;
   if (!dl.dataset.busy) { dl.textContent = t.sel_dl + (list.length ? ' ' + list.length : ''); dl.disabled = !list.length; }
   document.getElementById('selClear').textContent = t.sel_clear; document.getElementById('selClear').hidden = !list.length; document.getElementById('selDone').textContent = t.sel_done;
+}
+function toggleSel(i) {
+  const id = ITEMS[i].id;
+  if (SEL.has(id)) { SEL.delete(id); selWarn = false; } else if (SEL.size >= SEL_MAX) selWarn = true; else SEL.add(id);
+  const b = tl.querySelector('.tile[data-i="' + i + '"]'); if (b) b.classList.toggle('sel', SEL.has(id));
+  paintSel();
 }
 function setSelecting(on) { SELECTING = on; selWarn = false; if (on && VIEW !== 'all') setView('all'); paintSel(); }
 document.getElementById('selBtn').addEventListener('click', () => setSelecting(!SELECTING));
@@ -496,7 +508,7 @@ function renderGrid() {
     im.loading = 'lazy'; im.decoding = 'async'; im.alt = ''; im.width = it.w; im.height = it.h;
     im.onload = () => im.classList.add('in');
     im.src = thumb(it);
-    b.appendChild(im);
+    b.appendChild(im); b.appendChild(mk('span', 'ck'));
     if (it.k === 'v') { const p = document.createElement('span'); p.className = 'play'; p.textContent = '▶ ' + (it.d ? fmtDur(it.d) : 'VIDEO'); b.appendChild(p); }
     if (VIEW === 'moments') { let n = 1; while (STACK[i + n] === i) n++; if (n > 1) b.appendChild(mk('span', 'stk', n)); }
     
@@ -525,11 +537,7 @@ tl.addEventListener('click', e => {
   if (e.target.closest('#favDl')) { downloadFavs(); return; }
   if (e.target.closest('#favClear')) { FAVS.clear(); saveFavs(); render(); return; }
   const b = e.target.closest('[data-i]'); if (!b) return;
-  if (SELECTING && VIEW === 'all') {
-    const id = ITEMS[+b.dataset.i].id;
-    if (SEL.has(id)) { SEL.delete(id); selWarn = false; } else if (SEL.size >= SEL_MAX) selWarn = true; else SEL.add(id);
-    b.classList.toggle('sel', SEL.has(id)); b.setAttribute('aria-pressed', SEL.has(id) ? 'true' : 'false'); paintSel(); return;
-  }
+  if (SELECTING && VIEW === 'all' && e.target.closest('.ck')) { toggleSel(+b.dataset.i); return; }
   NAV = VIEW === 'story' ? STORYNAV : VIEW === 'favs' ? ITEMS.map((it, i) => FAVS.has(it.id) ? i : -1).filter(i => i >= 0) : null;
   openViewer(+b.dataset.i);
 });
@@ -599,6 +607,7 @@ function paintMeta() {
   const it = ITEMS[cur], t = T[lang];
   lbCount.textContent = NAV && NAV.indexOf(cur) >= 0 ? (NAV.indexOf(cur) + 1) + ' / ' + NAV.length : (cur + 1) + ' / ' + ITEMS.length;
 
+  const ls = document.getElementById('lbSel'); ls.hidden = !SELECTING; ls.classList.toggle('on', SEL.has(it.id)); ls.textContent = SEL.has(it.id) ? t.sel_on : t.sel_one;
   lbQ.textContent = it.k === 'v' ? t.q_video : t['q_' + quality];
   lbQ.classList.toggle('loading', quality === 'loading');
   lbCap.textContent = it.ts ? fmtDay(it.ts.slice(0, 10)) + (hasTime(it) ? ' · ' + fmtTime(it.ts) : '') : t.undated;
@@ -676,6 +685,7 @@ function toggleFav() { const id = ITEMS[cur].id; FAVS.has(id) ? FAVS.delete(id) 
 
 /* play the day: the story photos one after another, full screen */
 const PLAY_MS = 5000; let playing = false, playTimer = 0;
+document.getElementById('lbSel').addEventListener('click', () => { toggleSel(cur); paintMeta(); });
 const lbPlay = document.getElementById('lbPlay'), lbBar = document.getElementById('lbBar');
 function schedulePlay() {
   clearTimeout(playTimer); lbBar.style.animation = 'none'; void lbBar.offsetWidth; lbBar.style.animation = '';
