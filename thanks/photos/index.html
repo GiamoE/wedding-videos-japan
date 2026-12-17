@@ -473,10 +473,17 @@ function renderGrid() {
   tl.replaceChildren(frag); rail.replaceChildren(railFrag);
 }
 function setView(v, target) {
+  const off = bar.offsetHeight + document.getElementById('stick').offsetHeight;
+  if (!target && v !== VIEW && (v === 'story' || v === 'all') && scrollY > tl.offsetTop - 260) {
+    /* stay in the chapter the reader is looking at */
+    let cur = null;
+    tl.querySelectorAll(VIEW === 'story' ? 'section[id^="s-"]' : '[id^="c-"]').forEach(h => { if (h.getBoundingClientRect().top <= off + innerHeight * 0.4) cur = h.id.slice(2).replace(/-\d+$/, ''); });
+    if (cur) target = (v === 'story' ? 's-' : 'c-') + cur;
+  }
   VIEW = v; try { sessionStorage.setItem('weddingView', v); } catch (_) {}
   render();
   const el = target && document.getElementById(target);
-  if (el) el.scrollIntoView(); else if (scrollY > tl.offsetTop - 260) window.scrollTo({ top: Math.max(0, tl.offsetTop - bar.offsetHeight - document.getElementById('stick').offsetHeight) });
+  if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - off - 8) }); else if (scrollY > tl.offsetTop - 260) window.scrollTo({ top: Math.max(0, tl.offsetTop - bar.offsetHeight - document.getElementById('stick').offsetHeight) });
 }
 document.getElementById('views').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) setView(b.dataset.v); });
 function fmtDur(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
