@@ -345,6 +345,9 @@ body {
 /* ── LINK CARDS ────────────────────────── */
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
 @media (max-width: 620px) { .cards { grid-template-columns: 1fr; } }
+.card-wide { margin-bottom: 20px; align-items: center; }
+.card-wide p { max-width: 560px; }
+.card-wide .btn-link { margin-top: 0; }
 .card {
   background: var(--card-bg); border: 1px solid var(--border);
   padding: 44px 32px; text-align: center; position: relative;
@@ -510,6 +513,12 @@ footer { text-align: center; padding: 56px 24px 48px; border-top: 1px solid var(
 <section class="wrap">
   <span class="section-label" data-i18n="photos_eyebrow">The Pictures</span>
   <h2 class="section-title" data-i18n="photos_heading">Look Back With Us</h2>
+  <article class="card card-wide">
+    <div class="card-lbl" data-i18n="official_lbl">The Photographers</div>
+    <div class="card-main" data-i18n="official_main">The Whole Day, In Order</div>
+    <p data-i18n="official_text">Every picture from our three photographers and from your phones, placed in the order it all happened. Open any photo to see it full size and download the original.</p>
+    <a class="btn-link" href="./photos/" data-i18n="official_btn">VIEW ALL PHOTOS</a>
+  </article>
   <div class="cards">
     <article class="card">
       <div class="card-lbl" data-i18n="booth_lbl">Photo Booth</div>
@@ -524,7 +533,6 @@ footer { text-align: center; padding: 56px 24px 48px; border-top: 1px solid var(
       <a class="btn-link" href="https://tinyurl.com/KGwedpics" target="_blank" rel="noopener" data-i18n="upload_btn">UPLOAD PHOTOS</a>
     </article>
   </div>
-  <p class="pending" data-i18n="pending">The photographer's official pictures are still being edited. They will appear on this page as soon as we have them.</p>
 </section>
 
 <!-- ══ WAVE ══ -->
@@ -598,7 +606,9 @@ const T = {
     upload_lbl:'Your Camera Roll', upload_main:'Share What You Captured',
     upload_text:'Did you take photos or video? Please add them here. We want to see the day through your eyes too.',
     upload_btn:'UPLOAD PHOTOS',
-    pending:"The photographer's official pictures are still being edited. They will appear on this page as soon as we have them.",
+    official_lbl:'The Photographers', official_main:'The Whole Day, In Order',
+    official_text:'Every picture from our three photographers and from your phones, placed in the order it all happened. Open any photo to see it full size and download the original.',
+    official_btn:'VIEW ALL PHOTOS',
     cap_invite:'The invitation that started it all.',
     cap_program:'These kids are getting married!',
     cap_signing:'The signing moment — it’s official.',
@@ -625,7 +635,9 @@ const T = {
     upload_lbl:'Jullie Eigen Foto\u2019s', upload_main:'Deel Wat Jij Hebt Vastgelegd',
     upload_text:'Heb je foto\u2019s of video\u2019s gemaakt? Zet ze hier neer. We willen de dag ook graag door jullie ogen zien.',
     upload_btn:'UPLOAD FOTO\u2019S',
-    pending:'De offici\u00eble foto\u2019s van de fotograaf worden nog bewerkt. Zodra we ze hebben, komen ze op deze pagina te staan.',
+    official_lbl:'De Fotografen', official_main:'De Hele Dag, Op Volgorde',
+    official_text:'Alle foto\u2019s van onze drie fotografen en van jullie telefoons, in de volgorde waarin het allemaal gebeurde. Open een foto om hem groot te bekijken en het origineel te downloaden.',
+    official_btn:'BEKIJK ALLE FOTO\u2019S',
     cap_invite:'De uitnodiging waar het mee begon.',
     cap_program:'These kids are getting married!',
     cap_signing:'Het tekenmoment, het is officieel.',
@@ -652,7 +664,9 @@ const T = {
     upload_lbl:'Le Vostre Foto', upload_main:'Condividete I Vostri Scatti',
     upload_text:'Avete fatto foto o video? Caricateli qui. Vogliamo vedere quel giorno anche con i vostri occhi.',
     upload_btn:'CARICA LE FOTO',
-    pending:'Le foto ufficiali del fotografo sono ancora in lavorazione. Appena le riceveremo, le troverete su questa pagina.',
+    official_lbl:'I Fotografi', official_main:'Tutta La Giornata, In Ordine',
+    official_text:'Tutte le foto dei nostri tre fotografi e dei vostri telefoni, nell\u2019ordine in cui tutto \u00e8 successo. Aprite una foto per vederla in grande e scaricare l\u2019originale.',
+    official_btn:'GUARDA TUTTE LE FOTO',
     cap_invite:'L\u2019invito da cui \u00e8 partito tutto.',
     cap_program:'These kids are getting married!',
     cap_signing:'Il momento della firma: è ufficiale.',
@@ -679,7 +693,9 @@ const T = {
     upload_lbl:'Ảnh Của Mọi Người', upload_main:'Chia Sẻ Ảnh Bạn Đã Chụp',
     upload_text:'Mọi người có chụp ảnh hay quay video không? Hãy tải lên đây. Chúng con muốn nhìn lại ngày hôm đó qua mắt mọi người.',
     upload_btn:'TẢI ẢNH LÊN',
-    pending:'Ảnh chính thức của nhiếp ảnh gia vẫn đang được chỉnh sửa. Chúng con sẽ đăng lên trang này ngay khi nhận được.',
+    official_lbl:'Nhiếp Ảnh Gia', official_main:'Trọn Vẹn Ngày Vui, Theo Thứ Tự',
+    official_text:'Tất cả ảnh từ ba nhiếp ảnh gia của chúng con và từ điện thoại của mọi người, sắp xếp theo đúng trình tự trong ngày. Mở từng ảnh để xem cỡ lớn và tải bản gốc.',
+    official_btn:'XEM TẤT CẢ ẢNH',
     cap_invite:'Tấm thiệp mời khởi đầu tất cả.',
     cap_program:'These kids are getting married!',
     cap_signing:'Khoảnh khắc ký tên — chính thức rồi.',
