@@ -175,8 +175,8 @@ body[data-view="wall"] .hour-h { padding: 8px 4px 3px; font-size: 14px; } body[d
 .lb-dl[disabled] { opacity: .7; cursor: progress; }
 .lb-fav { top: 14px; right: 66px; width: 42px; height: 42px; font-size: 17px; }
 .lb-fav[aria-pressed="true"] { background: #8B1A12; border-color: #8B1A12; color: #FFF4E0; }
-.lb-play { top: 14px; right: 118px; width: 42px; height: 42px; font-size: 13px; }
-.lb .lb-dl { right: 170px; }
+.lb-play { top: 14px; right: 66px; width: 42px; height: 42px; font-size: 13px; }
+.lb .lb-dl { right: 118px; }
 .lb-bar { position: absolute; left: 0; bottom: 0; height: 2px; background: #D4A84A; z-index: 3; width: 0; }
 .lb.playing .lb-bar { animation: bar var(--play-ms, 5000ms) linear forwards; }
 @keyframes bar { from { width: 0; } to { width: 100%; } }
@@ -229,9 +229,6 @@ body[data-view="wall"] .hour-h { padding: 8px 4px 3px; font-size: 14px; } body[d
 <div class="views" id="views" role="group" aria-label="Ways to look">
   <button data-v="story" data-i18n="v_story">THE STORY</button>
   <button data-v="all" data-i18n="v_all">ALL PHOTOS</button>
-  <button data-v="moments" data-i18n="v_moments">MOMENTS</button>
-  <button data-v="wall" data-i18n="v_wall">THE WHOLE WALL</button>
-  <button data-v="favs"><span data-i18n="v_favs">MY FAVOURITES</span><b id="favN"></b></button>
   <button class="play-btn" id="playBtn" data-i18n="v_play">▶ PLAY THE DAY</button>
 </div>
 <nav class="rail" id="rail" aria-label="Jump to a chapter"></nav>
@@ -244,7 +241,6 @@ body[data-view="wall"] .hour-h { padding: 8px 4px 3px; font-size: 14px; } body[d
   <div class="lb-top"><span id="lbCount"></span><span class="lb-q" id="lbQ"></span></div>
   <button class="lb-btn lb-dl" id="lbDl"><span aria-hidden="true">↓</span><span class="lbl" id="lbDlLbl"></span></button>
   <button class="lb-btn lb-play" id="lbPlay" aria-label="Play">▶</button>
-  <button class="lb-btn lb-fav" id="lbFav" aria-label="Favourite" aria-pressed="false">♥</button>
   <button class="lb-btn lb-close" id="lbClose" aria-label="Close">✕</button>
   <div class="lb-bar" id="lbBar"></div>
   <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous">‹</button>
@@ -351,7 +347,7 @@ function chapterOf(it) {
 /* favourites live on this device only */
 let FAVS = new Set();
 try { FAVS = new Set(JSON.parse(localStorage.getItem('weddingFavs') || '[]')); } catch (_) {}
-function saveFavs() { try { localStorage.setItem('weddingFavs', JSON.stringify([...FAVS])); } catch (_) {} const n = [...FAVS].filter(id => byId.has(id)).length; document.getElementById('favN').textContent = n ? n : ''; }
+function saveFavs() { try { localStorage.setItem('weddingFavs', JSON.stringify([...FAVS])); } catch (_) {} const n = [...FAVS].filter(id => byId.has(id)).length; }
 function buildStacks() {            // photos taken within 75 seconds of the one before belong to one moment
   let head = 0;
   STACK = ITEMS.map((it, i) => {
@@ -468,7 +464,7 @@ function renderGrid() {
     b.appendChild(im);
     if (it.k === 'v') { const p = document.createElement('span'); p.className = 'play'; p.textContent = '▶ ' + (it.d ? fmtDur(it.d) : 'VIDEO'); b.appendChild(p); }
     if (VIEW === 'moments') { let n = 1; while (STACK[i + n] === i) n++; if (n > 1) b.appendChild(mk('span', 'stk', n)); }
-    if (VIEW !== 'favs' && VIEW !== 'wall' && FAVS.has(it.id)) b.appendChild(mk('span', 'fav', '♥'));
+    
     grid.appendChild(b);
   });
   frag.querySelectorAll('.hour-h').forEach(h => { const n = h.nextElementSibling.children.length; const s = document.createElement('span'); s.textContent = n; h.appendChild(s); });
@@ -555,7 +551,7 @@ function cancelOriginal() { clearTimeout(origTimer); if (origImg) { origImg.onlo
 function paintMeta() {
   const it = ITEMS[cur], t = T[lang];
   lbCount.textContent = NAV && NAV.indexOf(cur) >= 0 ? (NAV.indexOf(cur) + 1) + ' / ' + NAV.length : (cur + 1) + ' / ' + ITEMS.length;
-  document.getElementById('lbFav').setAttribute('aria-pressed', FAVS.has(it.id) ? 'true' : 'false');
+
   lbQ.textContent = it.k === 'v' ? t.q_video : t['q_' + quality];
   lbQ.classList.toggle('loading', quality === 'loading');
   lbCap.textContent = it.ts ? fmtDay(it.ts.slice(0, 10)) + (hasTime(it) ? ' · ' + fmtTime(it.ts) : '') : t.undated;
@@ -629,7 +625,7 @@ const step = d => { const j = neighbour(cur, d); if (j >= 0) show(j, d); return 
 /* favourites */
 let favDirty = false;
 function toggleFav() { const id = ITEMS[cur].id; FAVS.has(id) ? FAVS.delete(id) : FAVS.add(id); favDirty = true; saveFavs(); paintMeta(); }
-document.getElementById('lbFav').addEventListener('click', toggleFav);
+
 
 /* play the day: the story photos one after another, full screen */
 const PLAY_MS = 5000; let playing = false, playTimer = 0;
@@ -657,7 +653,6 @@ document.addEventListener('keydown', e => {
   wake();
   if (e.key === 'Escape') closeViewer();
   else if (e.key === ' ') { e.preventDefault(); playing ? stopPlay() : startPlay(); }
-  else if (e.key === 'f' || e.key === 'F') toggleFav();
   else if (e.key === 'ArrowRight') step(1);
   else if (e.key === 'ArrowLeft') step(-1);
   else if (e.key === '+' || e.key === '=') { scale = Math.min(6, scale + .5); applyTransform(); }
@@ -794,7 +789,7 @@ Promise.all([fetch('manifest.json').then(r => { if (!r.ok) throw 0; return r.jso
   ITEMS.sort((a, b) => (a.c ? rank[a.c] : 99) - (b.c ? rank[b.c] : 99) || a.q - b.q);
   ITEMS.forEach((it, i) => byId.set(it.id, i)); buildStacks(); saveFavs();
   if (!STORY.chapters.length) document.querySelector('#views [data-v="story"]').hidden = document.getElementById('playBtn').hidden = true;
-  try { const v = sessionStorage.getItem('weddingView'); if (v && T.en['n_' + v]) VIEW = v; } catch (_) {}
+  try { const v = sessionStorage.getItem('weddingView'); if (v === 'story' || v === 'all') VIEW = v; } catch (_) {}
   if (!STORY.chapters.length && VIEW === 'story') VIEW = 'all';
   render();
   const id = location.hash.slice(1), i = id ? ITEMS.findIndex(x => x.id === id) : -1;
