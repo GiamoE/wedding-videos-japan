@@ -386,7 +386,7 @@ function renderStory() {
   };
   const closer = i => {
     const it = ITEMS[i], a = mk('aside', 'closer'), im = mk('img'); im.src = 'z/' + it.id + '.jpg'; im.alt = ''; im.loading = 'lazy'; im.width = 900; im.height = 600;
-    const d = mk('div'); d.appendChild(mk('span', '', t.closer)); d.appendChild(mk('p', '', t.closer_txt)); a.appendChild(im); a.appendChild(d); return a;
+    const d = mk('div'); const own = STORY.closer[it.id]; d.appendChild(mk('span', '', t.closer)); d.appendChild(mk('p', '', own && own[lang] ? own[lang] : t.closer_txt)); a.appendChild(im); a.appendChild(d); return a;
   };
   STORY.chapters.forEach((c, n) => {
     const oi = byId.get(c.o); if (oi == null) return;
