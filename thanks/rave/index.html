@@ -7,87 +7,193 @@
 <title>You found it</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,400;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;900&family=Cormorant+Garamond:ital,wght@0,400;1,400;1,500&display=swap" rel="stylesheet">
 <style>
+/* === shared === */
 :root {
-  --bg: #050407; --ink: #F3E9F7; --dim: #B7A6C4; --gold: #D9AE52;
-  --violet: 122, 48, 170; --magenta: 196, 40, 120;
-  --out: cubic-bezier(.16, 1, .3, 1);
+  --bg: #050407; --ink: #F3E9F7; --dim: #B7A6C4; --gold: #D9AE52; --house: #24180F;
+  --out: cubic-bezier(.16, 1, .3, 1); --soft: cubic-bezier(.4, .4, 0, 1);
+  --sv: 1vh;
 }
+@supports (height: 1svh) { :root { --sv: 1svh; } }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; background: var(--bg); }
-body { margin: 0; background: var(--bg); color: var(--ink); font: 400 19px/1.55 'Cormorant Garamond', Georgia, serif; overflow-x: hidden; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 19px/1.55 'Cormorant Garamond', Georgia, serif; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
 
-/* the room: two soft lights that breathe slowly, never flash */
-.room { position: fixed; inset: -20%; z-index: 0; pointer-events: none; }
-.room::before, .room::after { content: ""; position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(40px); opacity: .32; }
-.room::before { left: 0; top: 0; background: radial-gradient(circle, rgba(var(--violet), .9), transparent 65%); animation: drift1 26s ease-in-out infinite alternate; }
-.room::after { right: 0; bottom: 0; background: radial-gradient(circle, rgba(var(--magenta), .75), transparent 65%); animation: drift2 31s ease-in-out infinite alternate; }
-@keyframes drift1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(18vw, 22vh) scale(1.12); } }
-@keyframes drift2 { from { transform: translate(0, 0) scale(1.08); } to { transform: translate(-20vw, -18vh) scale(.96); } }
+/* the film: one fixed canvas draws every scene and the lighting rig */
+#film { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; }
 
-.bar { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+.bar { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
-  background: linear-gradient(rgba(5,4,7,.85), rgba(5,4,7,0)); }
+  background: linear-gradient(rgba(5,4,7,.85), rgba(5,4,7,0)); transition: background 1.6s var(--soft); }
+body.house .bar { background: linear-gradient(rgba(36,24,15,.9), rgba(36,24,15,0)); }
 .bar a, .music-btn { font: 500 11px/1 Cinzel, serif; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); text-decoration: none;
   border: 1px solid rgba(217,174,82,.35); background: rgba(5,4,7,.4); padding: 10px 14px; transition: color .4s, border-color .4s, background .4s; }
 .bar a:hover, .music-btn:hover, .music-btn.playing { color: var(--ink); border-color: var(--gold); }
 .right { display: flex; align-items: center; gap: 10px; }
-.music-btn { cursor: pointer; width: 40px; height: 34px; padding: 0; font-size: 15px; letter-spacing: 0; display: inline-flex; align-items: center; justify-content: center; }
+.music-wrap { position: relative; display: inline-flex; }
+.music-btn { cursor: pointer; width: 40px; height: 34px; padding: 0; font-size: 15px; letter-spacing: 0; display: inline-flex; align-items: center; justify-content: center; position: relative; z-index: 1; }
+/* a soft ring that breathes on the beat of the song */
+.music-pulse { position: absolute; inset: -1px; border: 1px solid var(--gold); opacity: 0; pointer-events: none; box-shadow: 0 0 14px rgba(217,174,82,.55); }
 .now { font: italic 400 16px/1.2 'Cormorant Garamond', serif; color: var(--dim); opacity: 0; transform: translateY(-4px); transition: opacity 1.2s var(--out), transform 1.2s var(--out); white-space: nowrap; }
 .now.show { opacity: 1; transform: none; }
 @media (max-width: 520px) { .now { display: none; } }
 
-main { position: relative; z-index: 1; }
-.hero { min-height: 100svh; display: grid; place-items: center; text-align: center; padding: 18vh 22px 10vh; }
-.kick { font: 500 12px/1 Cinzel, serif; letter-spacing: .42em; text-transform: uppercase; color: var(--gold); margin: 0 0 22px; }
-h1 { font: 400 clamp(46px, 11vw, 132px)/.95 Cinzel, serif; letter-spacing: .08em; margin: 0; text-transform: uppercase;
+main { position: relative; z-index: 2; }
+.track { position: relative; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+
+/* letterbox: the film frame closes in while a scene is pinned */
+.lb { position: fixed; left: 0; right: 0; z-index: 3; height: var(--lb, 0px); background: #000; pointer-events: none; transform: scaleY(0); transition: transform 1.4s var(--out); }
+.lb-t { top: 0; transform-origin: 50% 0; }
+.lb-b { bottom: 0; transform-origin: 50% 100%; }
+body.in-film .lb { transform: scaleY(1); }
+
+/* === lantern (hero) === */
+.hero-stage { cursor: crosshair; touch-action: pan-y; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.hero-copy { position: absolute; left: 0; right: 0; bottom: max(7svh, 40px); padding: 0 22px; text-align: center; pointer-events: none; will-change: transform, opacity; }
+.kick { font: 500 12px/1 Cinzel, serif; letter-spacing: .42em; text-transform: uppercase; color: var(--gold); margin: 0 0 30px; text-shadow: 0 0 18px #000; }
+h1 { text-wrap: balance; font: 600 clamp(40px, 8.6vw, 116px)/1.05 Cinzel, serif; letter-spacing: .08em; margin: 0; text-transform: uppercase;
   background: linear-gradient(100deg, #fff 10%, #E7C8F2 45%, #F2B8D4 70%, #fff 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.sub { font-style: italic; font-size: clamp(20px, 2.6vw, 26px); color: var(--dim); max-width: 34ch; margin: 26px auto 0; }
-.hint { margin-top: 9vh; font: 500 10.5px/1 Cinzel, serif; letter-spacing: .3em; color: rgba(243,233,247,.45); text-transform: uppercase; }
-.hint i { display: block; width: 1px; height: 44px; margin: 14px auto 0; background: linear-gradient(var(--gold), transparent); }
-
-.flow { max-width: 1180px; margin: 0 auto; padding: 0 22px 18vh; display: grid; grid-template-columns: repeat(12, 1fr); gap: 9vh 22px; }
-figure { margin: 0; position: relative; opacity: 0; transform: translateY(46px) scale(.985); transition: opacity 1.6s var(--out), transform 1.6s var(--out); }
-figure.in { opacity: 1; transform: none; }
-figure img { width: 100%; height: auto; display: block; box-shadow: 0 40px 90px -40px rgba(var(--magenta), .55), 0 0 0 1px rgba(255,255,255,.06); }
-figcaption { margin-top: 12px; font: 500 10.5px/1 Cinzel, serif; letter-spacing: .3em; color: rgba(243,233,247,.5); }
-.f-wide { grid-column: 1 / -1; }
-.f-l { grid-column: 1 / span 7; }
-.f-r { grid-column: 6 / -1; }
-.f-pl { grid-column: 2 / span 5; }
-.f-pr { grid-column: 7 / span 5; align-self: center; }
-@media (max-width: 760px) { .flow { gap: 7vh 0; } .f-l, .f-r, .f-pl, .f-pr { grid-column: 1 / -1; } }
-
-.end { position: relative; z-index: 1; text-align: center; padding: 4vh 22px 20vh; }
-.end p { font-style: italic; font-size: clamp(22px, 3vw, 30px); margin: 0 0 30px; }
-.end a { font: 500 11px/1 Cinzel, serif; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); text-decoration: none; border: 1px solid var(--gold); padding: 15px 22px; }
-
-/* rave light: lasers, haze and a floor glow, all driven by the music (smoothed, never strobing) */
-#fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; mix-blend-mode: screen; }
-:root { --beat: 0; }
-figure img { transform: scale(calc(1 + var(--beat) * .014)); box-shadow: 0 40px 90px -40px rgba(var(--magenta), calc(.35 + var(--beat) * .5)), 0 0 calc(30px + var(--beat) * 60px) -10px rgba(var(--violet), calc(.15 + var(--beat) * .45)), 0 0 0 1px rgba(255,255,255,.06); }
-.tap { display: none; margin: 34px auto 0; font: 500 11px/1 Cinzel, serif; letter-spacing: .3em; text-transform: uppercase; color: var(--ink); border: 1px solid rgba(217,174,82,.6); padding: 14px 20px; width: max-content; animation: breathe 3.2s ease-in-out infinite; }
+/* the canvas draws the title as windows into the lit photo; the text stays here for layout and screen readers */
+body.live h1 { background: none; -webkit-text-fill-color: transparent; }
+h1 span { display: inline; }
+.sub { font-style: italic; font-size: clamp(19px, 2.4vw, 25px); color: var(--dim); max-width: 34ch; margin: 18px auto 0; text-shadow: 0 0 16px #000, 0 0 30px #000; }
+.tap { display: none; margin: 22px auto 0; font: 500 11px/1 Cinzel, serif; letter-spacing: .3em; text-transform: uppercase; color: var(--ink); border: 1px solid rgba(217,174,82,.6); padding: 14px 20px; width: max-content; max-width: 90vw; background: rgba(5,4,7,.45); animation: breathe 3.2s ease-in-out infinite; }
 body.waiting .tap { display: block; }
 @keyframes breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
-h1 { text-shadow: 0 0 calc(var(--beat) * 40px) rgba(var(--magenta), .5); }
-@media (prefers-reduced-motion: reduce) { figure img { transform: none; } .tap { animation: none; } }
+.hint { margin: 4.5svh 0 0; font: 500 10.5px/1.5 Cinzel, serif; letter-spacing: .3em; color: rgba(243,233,247,.6); text-transform: uppercase; text-shadow: 0 0 12px #000; }
+.hint i { display: block; width: 1px; height: 34px; margin: 12px auto 0; background: linear-gradient(var(--gold), transparent); }
 
-@media (prefers-reduced-motion: reduce) {
-  .room::before, .room::after { animation: none; }
-  figure { opacity: 1; transform: none; transition: none; }
+/* === cinema (acts) === */
+.act-head { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; padding: 0 6vw; pointer-events: none; }
+.act-n { font: 500 12px/1 Cinzel, serif; letter-spacing: .42em; text-transform: uppercase; color: var(--gold); margin: 0 0 22px; opacity: 0; transition: opacity 1.2s ease .1s; }
+.act-t { font: 400 clamp(32px, 7.4vw, 92px)/1.08 Cinzel, serif; letter-spacing: .06em; text-transform: uppercase; margin: 0; color: var(--ink); text-shadow: 0 0 40px rgba(var(--glow, 196,40,120), .35); }
+.w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .1em; }
+.w > span { display: inline-block; transform: translateY(112%); transition: transform 1.25s var(--out); }
+.w:nth-child(2) > span { transition-delay: .09s; } .w:nth-child(3) > span { transition-delay: .18s; } .w:nth-child(4) > span { transition-delay: .27s; } .w:nth-child(n+5) > span { transition-delay: .36s; }
+.act-time { font: italic 400 clamp(19px, 2.2vw, 24px)/1.3 'Cormorant Garamond', serif; color: var(--dim); margin: 22px 0 0; opacity: 0; transition: opacity 1.4s ease .5s; }
+.stage.is-in .act-n, .stage.is-in .act-time { opacity: 1; }
+.stage.is-in .w > span { transform: none; }
+.act-note { position: absolute; left: 0; right: 0; bottom: calc(var(--lb, 0px) + 72px); text-align: center; margin: 0; padding: 0 22px; font: italic 400 clamp(18px, 2vw, 22px)/1.4 'Cormorant Garamond', serif; color: var(--ink); opacity: 0; pointer-events: none; text-shadow: 0 0 14px #000, 0 0 28px #000; }
+.act-note { padding: 28px 22px; background: radial-gradient(ellipse 60% 100% at 50% 55%, rgba(5,4,7,.82), rgba(5,4,7,.55) 55%, rgba(5,4,7,0) 100%); }
+.floor-btn { position: absolute; left: 50%; bottom: calc(var(--lb, 0px) + 22px); transform: translateX(-50%); height: 44px; padding: 0 22px; border: 1px solid rgba(217,174,82,.6); border-radius: 44px; background: rgba(5,4,7,.6); color: var(--gold); font: 500 11px/1 Cinzel, serif; letter-spacing: .18em; text-transform: uppercase; cursor: pointer; opacity: 0; pointer-events: none; transition: background .3s, color .3s; white-space: nowrap; }
+.floor-btn.on { pointer-events: auto; }
+.floor-btn:hover, .floor-btn:focus-visible { background: var(--gold); color: #050407; }
+@media (max-width: 759px) { .floor-btn { bottom: 62px; } .act-note:has(+ .floor-btn) { bottom: 116px; } }
+.fin-kick { position: absolute; left: 0; right: 0; top: calc(var(--lb, 0px) + 9svh); margin: 0; text-align: center; font: 500 11px/1 Cinzel, serif; letter-spacing: .4em; text-transform: uppercase; color: var(--gold); opacity: 0; pointer-events: none; }
+.act-note b { display: block; font: 500 10.5px/1 Cinzel, serif; letter-spacing: .34em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+.end-copy { position: absolute; left: 0; right: 0; bottom: 14svh; text-align: center; padding: 0 22px; margin: 0; font: italic 400 clamp(21px, 2.8vw, 30px)/1.4 'Cormorant Garamond', serif; color: #F6E7CF; opacity: 0; pointer-events: none; }
+.end-copy b { display: block; font: 500 11px/1 Cinzel, serif; letter-spacing: .38em; color: var(--gold); margin-bottom: 14px; font-style: normal; }
+.film-stage { touch-action: pan-y; }
+
+/* the timecode of the night, with the four beats of the bar */
+.night { position: fixed; z-index: 12; left: max(18px, env(safe-area-inset-left)); right: max(18px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 16px; pointer-events: none; opacity: 0; transform: translateY(8px); transition: opacity 1.2s var(--soft), transform 1.2s var(--out); }
+body.in-film .night { opacity: 1; transform: none; }
+body.house .night { opacity: 0; }
+.clock { font: 500 15px/1 Cinzel, serif; letter-spacing: .16em; color: var(--ink); min-width: 4.2em; }
+.dots { display: flex; gap: 7px; }
+.dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); opacity: .18; }
+.line { flex: 1; height: 1px; background: rgba(217,174,82,.18); position: relative; }
+.line i { position: absolute; inset: 0; background: var(--gold); transform: scaleX(0); transform-origin: 0 50%; opacity: .7; }
+@media (min-width: 760px) { .night { bottom: calc((var(--lb, 0px) - 15px) / 2); } }
+
+.calm-only { display: none; }
+.end { position: relative; z-index: 2; text-align: center; padding: 8vh 22px 20vh; background: var(--house); }
+.end p { font-style: italic; font-size: clamp(22px, 3vw, 30px); margin: 0 0 30px; color: #F6E7CF; }
+.end a { font: 500 11px/1 Cinzel, serif; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); text-decoration: none; border: 1px solid var(--gold); padding: 15px 22px; }
+
+/* === captions beside the photos: letters ignite on the beat, a laser line draws, the words rise === */
+.cap { position: absolute; z-index: 4; width: 330px; pointer-events: none; opacity: 0; transition: opacity .7s var(--soft); --glow: hsla(300,100%,66%,.55); --glow2: hsla(190,100%,60%,.35); }
+.cap.on { opacity: 1; }
+.cap.r { text-align: right; }
+.cap.u { text-align: center; }
+.cap.h { left: 0; right: 0; width: auto; top: auto; bottom: max(9svh, 56px); text-align: center; padding: 26px 22px 24px; isolation: isolate; }
+.cap.h::before { content: ""; position: absolute; z-index: -1; left: 4%; right: 4%; top: -70px; bottom: -70px; background: radial-gradient(closest-side, rgba(5,4,7,.84), rgba(5,4,7,.6) 50%, rgba(5,4,7,0)); pointer-events: none; }
+.cap.h .cap-l { width: min(62%, 320px); margin: 10px auto 10px; transform-origin: 50% 50%; background: linear-gradient(90deg, transparent, var(--glow), var(--glow2), transparent); }
+.cap.h .cap-d { font-size: clamp(19px, 1.6vw, 22px); line-height: 1.4; max-width: 34ch; margin: 0 auto; color: #F6EEF9; }
+.cap-t { margin: 0; font: 600 clamp(19px, 1.85vw, 27px)/1.18 Cinzel, serif; letter-spacing: .08em; text-transform: uppercase; color: #FBF4FF; }
+.cap-t .cw { display: inline-block; white-space: nowrap; }
+.cap-t .c { display: inline-block; opacity: 0; }
+.cap.lit .cap-t .c { animation: ignite .95s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes ignite {
+  0% { opacity: 0; transform: translateY(.32em); filter: blur(6px); text-shadow: -.14em 0 0 rgba(0,238,255,.85), .14em 0 0 rgba(255,0,196,.85); }
+  45% { opacity: 1; filter: blur(1.2px); text-shadow: -.05em 0 0 rgba(0,238,255,.55), .05em 0 0 rgba(255,0,196,.55), 0 0 12px var(--glow); }
+  100% { opacity: 1; transform: none; filter: none; text-shadow: 0 0 1px rgba(5,4,7,.9), 0 0 12px var(--glow), 0 0 30px var(--glow2); }
 }
+.cap-l { display: block; height: 1px; margin: 13px 0 12px; background: linear-gradient(90deg, var(--glow), var(--glow2) 70%, transparent); box-shadow: 0 0 8px var(--glow); transform: scaleX(0); transform-origin: 0 50%; transition: transform .8s var(--out); }
+.cap.r .cap-l { transform-origin: 100% 50%; background: linear-gradient(270deg, var(--glow), var(--glow2) 70%, transparent); }
+.cap.u .cap-l { width: 62%; margin: 9px auto 8px; transform-origin: 50% 50%; background: linear-gradient(90deg, transparent, var(--glow), var(--glow2), transparent); }
+.cap.lit .cap-l { transform: scaleX(1); }
+.cap-d { margin: 0; font: italic 400 clamp(16px, 1.3vw, 19px)/1.45 'Cormorant Garamond', serif; color: rgba(243,233,247,.88); text-shadow: 0 0 12px #050407, 0 0 24px #050407; }
+.cap.u .cap-d { font-size: 15.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cap-d .cd { display: inline-block; opacity: 0; }
+.cap.lit .cap-d .cd { animation: rise .9s var(--out) both; }
+/* once it has played, the same look without animation layers (they would clip the glow into boxes) */
+.cap.set .cap-t .c { animation: none; opacity: 1; text-shadow: 0 0 1px rgba(5,4,7,.9), 0 0 12px var(--glow), 0 0 30px var(--glow2); }
+.cap.set .cap-d .cd { animation: none; opacity: 1; }
+@keyframes rise { from { opacity: 0; transform: translateY(.6em); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+.calm-grid figcaption b { display: block; margin: 8px 0 4px; font: 600 14px/1.3 Cinzel, serif; letter-spacing: .08em; color: #FBF4FF; text-transform: uppercase; }
+.calm-grid figcaption span { display: block; font: italic 400 16px/1.4 'Cormorant Garamond', serif; letter-spacing: 0; color: rgba(243,233,247,.8); }
+.calm-cap { max-width: 40ch; margin: 18px auto 0; text-align: center; }
+
+/* === the ride home: the last scene, a cinema screen in the dark === */
+.ride-stage { background: #050407; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ride-screen { position: relative; width: min(84vw, 70svh * 1.6623); aspect-ratio: 640 / 385; background: #000; overflow: hidden; clip-path: inset(50% 0 50% 0); will-change: clip-path, transform; box-shadow: 0 40px 120px -50px rgba(0,0,0,.9); }
+.ride-screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; pointer-events: none; filter: contrast(1.04) saturate(1.06); }
+.ride-vig { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 50%, transparent 55%, rgba(0,0,0,.55) 88%, rgba(0,0,0,.85) 100%); }
+.ride-grain { position: absolute; inset: -40px; pointer-events: none; opacity: .09; mix-blend-mode: overlay; background-size: 128px 128px; animation: grain 1.1s steps(5) infinite; }
+@keyframes grain { 0% { transform: translate(0,0); } 20% { transform: translate(-17px,9px); } 40% { transform: translate(11px,-21px); } 60% { transform: translate(-25px,-7px); } 80% { transform: translate(19px,15px); } 100% { transform: translate(0,0); } }
+.ride-slit { position: absolute; left: 6%; right: 6%; top: 50%; height: 1px; margin-top: -.5px; pointer-events: none; opacity: 0; background: linear-gradient(90deg, transparent, rgba(255,236,214,.85), transparent); box-shadow: 0 0 18px 2px rgba(255,214,170,.35); }
+.ride-line { margin: 4.5svh 0 0; padding: 0 22px; text-align: center; font: italic 400 clamp(21px, 2.6vw, 30px)/1.4 'Cormorant Garamond', serif; color: rgba(246,231,207,.92); opacity: 0; }
+.ride-line b { display: block; font: 500 11px/1 Cinzel, serif; font-style: normal; letter-spacing: .38em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; }
+.ride-play { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); height: 48px; padding: 0 22px 0 18px; border: 1px solid rgba(217,174,82,.7); border-radius: 48px; background: rgba(5,4,7,.62); color: var(--gold); font: 500 11px/1 Cinzel, serif; letter-spacing: .2em; text-transform: uppercase; cursor: pointer; display: none; align-items: center; gap: 12px; white-space: nowrap; }
+.ride-play::before { content: ""; width: 0; height: 0; border-left: 11px solid currentColor; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
+.ride-play:hover, .ride-play:focus-visible { background: var(--gold); color: #050407; }
+.ride.still .ride-play { display: inline-flex; }
+.ride-tail { height: 40svh; background: linear-gradient(#050407, var(--house)); }
+@media (max-width: 759px) { .ride-screen { width: 100vw; } }
+body.calm .ride-stage { padding: 12vh 0 6vh; }
+body.calm .ride-screen { clip-path: none; width: min(92vw, 900px); }
+body.calm .ride-line { opacity: 1; }
+body.calm .ride-grain { animation: none; }
+
+/* debug overlay, only with ?debug */
+#dbg { position: fixed; z-index: 99; right: 8px; top: 60px; font: 11px/1.35 ui-monospace, Menlo, monospace; color: #9f9; background: rgba(0,0,0,.72); padding: 8px 10px; white-space: pre; pointer-events: none; }
+
+/* === calm version: prefers-reduced-motion. Still, complete, no pinning === */
+body.calm #film, body.calm .lb, body.calm .night, body.calm .music-pulse { display: none; }
+body.calm .track { height: auto !important; }
+body.calm .stage { position: relative; height: auto; overflow: visible; }
+body.calm .hero-stage { min-height: 100svh; display: grid; place-items: end center; cursor: auto; }
+body.calm .hero-copy { position: relative; bottom: auto; padding: 0 22px 10vh; }
+body.calm .calm-only { display: block; }
+body.calm .calm-grid { display: grid; }
+body.calm .act-head { position: static; transform: none; padding: 16vh 6vw 6vh; }
+body.calm .act-n, body.calm .act-time { opacity: 1; transition: none; }
+body.calm .w > span { transform: none; transition: none; }
+body.calm .act-note, body.calm .end-copy, body.calm .floor-btn, body.calm .fin-kick { display: none; }
+body.calm .tap { animation: none; }
+.calm-hero { position: absolute; inset: 0; overflow: hidden; }
+.calm-hero img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.5) saturate(.85); }
+.calm-hero::after { content: ""; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, rgba(196,40,120,.18), transparent 60%), linear-gradient(transparent 40%, rgba(5,4,7,.9)); }
+.calm-grid { max-width: 1100px; margin: 0 auto; padding: 0 22px 4vh; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+.calm-grid figure { margin: 0; }
+.calm-grid img { width: 100%; height: auto; display: block; box-shadow: 0 30px 70px -40px rgba(196,40,120,.6); }
+.calm-grid figcaption { margin-top: 10px; font: 500 10.5px/1 Cinzel, serif; letter-spacing: .3em; color: rgba(243,233,247,.55); }
+.calm-end { text-align: center; padding: 12vh 22px 4vh; background: linear-gradient(var(--bg), var(--house)); }
+.calm-end p { margin: 0; font: 400 clamp(36px, 8vw, 80px)/1 Cinzel, serif; letter-spacing: .08em; color: #F6E7CF; }
 </style>
 </head>
 <body>
-<div class="room" aria-hidden="true"></div>
-<canvas id="fx" aria-hidden="true"></canvas>
+<canvas id="film" aria-hidden="true"></canvas>
+<div class="lb lb-t" aria-hidden="true"></div><div class="lb lb-b" aria-hidden="true"></div>
 
 <nav class="bar">
   <a href="../photos/index.html">&larr; Photos</a>
   <div class="right">
     <span class="now" id="now-playing"></span>
-    <button class="music-btn" id="music-btn" onclick="toggleMusic()" title="Toggle music">♪</button>
+    <span class="music-wrap"><i class="music-pulse" id="music-pulse" aria-hidden="true"></i><button class="music-btn" id="music-btn" onclick="toggleMusic()" title="Toggle music">♪</button></span>
   </div>
 </nav>
 
@@ -95,18 +201,26 @@ h1 { text-shadow: 0 0 calc(var(--beat) * 40px) rgba(var(--magenta), .5); }
   <source src="./music.mp3" type="audio/mpeg">
 </audio>
 
-<main>
-  <header class="hero">
-    <div>
-      <p class="kick">You found it</p>
-      <h1>Afterparty</h1>
-      <p class="sub">For the ones who were there from the first dance until the lights came on.</p>
-      <p class="tap">Tap anywhere to start the music</p>
-      <p class="hint">Turn it up and scroll<i></i></p>
+<main id="main">
+  <section class="track hero" id="hero" style="height: calc(var(--sv) * 230)">
+    <div class="stage hero-stage" id="hero-stage">
+      <div class="calm-hero calm-only" aria-hidden="true"></div>
+      <div class="hero-copy" id="hero-copy">
+        <p class="kick">The afterparty</p>
+        <h1 id="title" aria-label="You found it">You found it</h1>
+        <p class="sub">For the ones who were there from the first dance until the lights came on.</p>
+        <p class="tap">Tap anywhere to start the music</p>
+        <p class="hint" id="hint">Turn it up and scroll<i></i></p>
+      </div>
     </div>
-  </header>
-  <section class="flow" id="flow"></section>
+  </section>
 </main>
+
+<div class="night" id="night" aria-hidden="true">
+  <span class="clock" id="clock">17:15</span>
+  <span class="dots" id="dots"><i></i><i></i><i></i><i></i></span>
+  <span class="line"><i id="night-line"></i></span>
+</div>
 
 <footer class="end">
   <p>See you on the dance floor.</p>
@@ -114,49 +228,137 @@ h1 { text-shadow: 0 0 calc(var(--beat) * 40px) rgba(var(--magenta), .5); }
 </footer>
 
 <script>
+(function () {
+'use strict';
 /* ── PHOTOS ───────────────────────────── */
-(function () {
-  var BASE = 'https://giamoe.github.io/wedding-previews/p/';
-  var P = [["cee8964762", 1800, 1211, "17:53"], ["b876dd45e2", 1200, 1800, "17:15"], ["b41f0a3d6d", 1200, 1800, "17:58"], ["c99fdd45fd", 1800, 1200, "20:02"], ["b84d10adf5", 1800, 1200, "20:08"], ["c9db82cdd0", 1800, 1210, "21:50"], ["c7a3a17024", 1800, 1211, "21:50"], ["p/r20260829223840.jpg", 1350, 1800, "22:38"], ["p/r20260829223856.jpg", 1350, 1800, "22:38"], ["cc44302903", 1800, 1211, "22:50"], ["p/r20260829230911.jpg", 1350, 1800, "23:09"], ["p/r20260829230918.jpg", 1350, 1800, "23:09"], ["p/r20260829231013.jpg", 1350, 1800, "23:10"], ["p/r20260829231021.jpg", 1350, 1800, "23:10"], ["p/r20260829231028.jpg", 1350, 1800, "23:10"], ["p/r20260829231113.jpg", 1350, 1800, "23:11"], ["p/r20260829231121.jpg", 1350, 1800, "23:11"], ["c2ef149f40", 1800, 1211, "23:45"], ["p/r20260829234604.jpg", 1350, 1800, "23:46"], ["p/r20260829234612.jpg", 1350, 1800, "23:46"], ["p/r20260830003847.jpg", 1350, 1800, "00:38"], ["p/r20260830003855.jpg", 1350, 1800, "00:38"]];
-  /* layout: the group wide, landscape photos swing left and right, uprights stand in pairs */
-  var CLS = [], side = 0, open = false;
-  P.forEach(function (p, i) {
-    if (i === 0) { CLS.push('f-wide'); return; }
-    if (p[2] > p[1]) { CLS.push(open ? 'f-pr' : 'f-pl'); open = !open; }
-    else { open = false; CLS.push(side++ % 2 ? 'f-r' : 'f-l'); }
-  });
-  var flow = document.getElementById('flow');
-  P.forEach(function (p, i) {
-    var f = document.createElement('figure'); f.className = CLS[i] || 'f-wide';
-    var im = document.createElement('img'); im.src = p[0].indexOf('/') > 0 ? p[0] : BASE + p[0] + '.jpg'; im.width = p[1]; im.height = p[2]; im.alt = ''; im.loading = i < 2 ? 'eager' : 'lazy'; im.decoding = 'async';
-    var c = document.createElement('figcaption'); c.textContent = p[3];
-    f.appendChild(im); f.appendChild(c); flow.appendChild(f);
-  });
-  var figs = [].slice.call(flow.querySelectorAll('figure'));
-  if (!('IntersectionObserver' in window)) { figs.forEach(function (f) { f.classList.add('in'); }); return; }
-  var io = new IntersectionObserver(function (es) {
-    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -12% 0px', threshold: .08 });
-  figs.forEach(function (f) { io.observe(f); });
-})();
+var BASE = 'https://giamoe.github.io/wedding-previews/p/';
+var P = [["cee8964762", 1800, 1211, "17:53"], ["b876dd45e2", 1200, 1800, "17:15"], ["b41f0a3d6d", 1200, 1800, "17:58"], ["c99fdd45fd", 1800, 1200, "20:02"], ["b84d10adf5", 1800, 1200, "20:08"], ["c9db82cdd0", 1800, 1210, "21:50"], ["c7a3a17024", 1800, 1211, "21:50"], ["p/r20260829223840.jpg", 1350, 1800, "22:38"], ["p/r20260829223856.jpg", 1350, 1800, "22:38"], ["cc44302903", 1800, 1211, "22:50"], ["p/r20260829230911.jpg", 1350, 1800, "23:09"], ["p/r20260829230918.jpg", 1350, 1800, "23:09"], ["p/r20260829231013.jpg", 1350, 1800, "23:10"], ["p/r20260829231021.jpg", 1350, 1800, "23:10"], ["p/r20260829231028.jpg", 1350, 1800, "23:10"], ["p/r20260829231113.jpg", 1350, 1800, "23:11"], ["p/r20260829231121.jpg", 1350, 1800, "23:11"], ["c2ef149f40", 1800, 1211, "23:45"], ["p/r20260829234604.jpg", 1350, 1800, "23:46"], ["p/r20260829234612.jpg", 1350, 1800, "23:46"], ["p/r20260830003847.jpg", 1350, 1800, "00:38"], ["p/r20260830003855.jpg", 1350, 1800, "00:38"]];
+var src = function (i) { var p = P[i][0]; return p.indexOf('/') > 0 ? p : BASE + p + '.jpg'; };
+/* the night in acts, in order of time; the first photo (the group) is the lantern in the dark */
+var ACTS = [
+  { n: 'I', t: 'Before dark', a: 1, b: 3 },
+  { n: 'II', t: 'Into the evening', a: 3, b: 7 },
+  { n: 'III', t: 'Lights down', a: 7, b: 10 },
+  { n: 'IV', t: 'Peak time', a: 10, b: 17, wall: true },
+  { n: 'V', t: 'Close to midnight', a: 17, b: 20 },
+  { n: 'VI', t: 'Until the lights came on', a: 20, b: 22, end: true }
+];
 
-/* ── RAVE LIGHT ───────────────────────── */
-(function () {
-  var cv = document.getElementById('fx'), cx = cv.getContext('2d');
-  var audio = document.getElementById('bg-music');
-  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var W = 0, H = 0, D = 1, an = null, buf = null, level = 0, last = 0;
-  function size() { D = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * D); cv.height = Math.round(H * D); }
-  size(); addEventListener('resize', size);
+/* captions the owner writes per photo, keyed by the photo's id (P[i][0]): { title: '...', text: '...' }. Empty until they are written */
+var CAPTIONS = {"b41f0a3d6d": {"title": "", "text": "haha wat is dit"}, "b84d10adf5": {"title": "", "text": "10/10 classy"}, "c7a3a17024": {"title": "Ging hier al fout", "text": "Maar alsnog Soju doorpakken"}, "c99fdd45fd": {"title": "", "text": "Cin cin gang"}, "cc44302903": {"title": "Hahahahhaa", "text": "hahahahaha"}, "cee8964762": {"title": "", "text": "Love y'all"}, "p/r20260829223840.jpg": {"title": "", "text": "Hella Tuff"}, "p/r20260829230911.jpg": {"title": "Gangsters", "text": ""}, "p/r20260829230918.jpg": {"title": "", "text": "Jobba gaat tt hard"}, "p/r20260829231021.jpg": {"title": "Leuke lach", "text": "behalve matiri"}, "p/r20260829231028.jpg": {"title": "", "text": "Dae Hyun Baas."}, "p/r20260829231113.jpg": {"title": "", "text": "Silencio"}, "p/r20260829231121.jpg": {"title": "", "text": "Voordat je wordt geslimed"}, "p/r20260829234604.jpg": {"title": "", "text": "Zakelijk"}, "p/r20260829234612.jpg": {"title": "", "text": "Minder zakelijk"}, "p/r20260830003847.jpg": {"title": "", "text": "D'r af XDD"}};
+function capFor(i) { var c = CAPTIONS[P[i][0]]; return c && (c.title || c.text) ? c : null; }
+/* one caption: the title as letters (kept in words so a word never breaks), a laser line, the description as words */
+function makeCap(i) {
+  var c = capFor(i); if (!c) return null;
+  var box = el('div', 'cap'), letters = [], words = [];
+  box.setAttribute('aria-hidden', 'true');
+  if (c.title) {
+    var t = el('p', 'cap-t');
+    String(c.title).split(/\s+/).forEach(function (w, wi) {
+      if (wi) t.appendChild(document.createTextNode(' '));
+      var ws = el('span', 'cw'); w.split('').forEach(function (ch) { var sp = el('span', 'c', ch); ws.appendChild(sp); letters.push(sp); }); t.appendChild(ws);
+    });
+    box.appendChild(t);
+  }
+  var line = el('i', 'cap-l'); box.appendChild(line);
+  if (c.text) {
+    var d = el('p', 'cap-d');
+    String(c.text).split(/\s+/).forEach(function (w, wi) { if (wi) d.appendChild(document.createTextNode(' ')); var ws = el('span', 'cd', w); d.appendChild(ws); words.push(ws); });
+    box.appendChild(d);
+  }
+  /* for screen readers, the caption as plain text */
+  var sr = el('p', 'sr', (c.title ? c.title + '. ' : '') + (c.text || '')); sr.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)';
+  return { i: i, el: box, sr: sr, letters: letters, words: words, line: line, on: false, lit: false, box: null, off: 0 };
+}
+function calmCap(i, into) {
+  var c = capFor(i); if (!c) return;
+  if (c.title) into.appendChild(el('b', null, c.title));
+  if (c.text) into.appendChild(el('span', null, c.text));
+}
 
-  /* the analyser is made on a real tap or click, so the browser never mutes the song */
+/* ===================================================== shared ===================================================== */
+var clamp = function (v, a, b) { a = a == null ? 0 : a; b = b == null ? 1 : b; return v < a ? a : v > b ? b : v; };
+var lerp = function (a, b, t) { return a + (b - a) * t; };
+var damp = function (c, t, l, dt) { return t + (c - t) * Math.exp(-l * dt); };
+var seg = function (p, a, b) { return clamp((p - a) / (b - a)); };
+var smooth = function (t) { return t * t * (3 - 2 * t); };
+var inOutSine = function (t) { return -(Math.cos(Math.PI * t) - 1) / 2; };
+var inOutCubic = function (t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+var outCubic = function (t) { return 1 - Math.pow(1 - t, 3); };
+var mk = function (w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+var $ = function (id) { return document.getElementById(id); };
+var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+/* a critically damped spring: no overshoot, no jitter, it arrives as fast as omega allows */
+function spring(s, target, omega, dt) {
+  var x = s.x - target, e = Math.exp(-omega * dt), vt = s.v + omega * x;
+  s.x = target + (x + vt * dt) * e; s.v = (s.v - omega * vt * dt) * e;
+  return s.x;
+}
+/* hue mixing along the short way round the colour wheel */
+function hueMix(a, b, t) { var d = ((b - a + 540) % 360) - 180; return (a + d * t + 360) % 360; }
+var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var DEBUG = /[?&]debug\b/.test(location.search);
+/* ?calm shows the reduced-motion version, for checking it */
+if (/[?&]calm\b/.test(location.search)) calm = true;
+/* test runs are always silent */
+if (DEBUG) $('bg-music').muted = true;
+var fine = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches;
+var blendOK = function (ctx, mode) { ctx.globalCompositeOperation = mode; var ok = ctx.globalCompositeOperation === mode; ctx.globalCompositeOperation = 'source-over'; return ok; };
+
+/* images: remote photos are asked for with CORS (the host allows it), so the wall may read their colours; if that fails, plain */
+var IM = [];
+function want(i, cb) {
+  if (IM[i]) { if (cb) { if (IM[i].ok) cb(IM[i].im); else IM[i].cbs.push(cb); } return IM[i]; }
+  var rec = IM[i] = { im: null, ok: false, cbs: cb ? [cb] : [], cors: false };
+  var go = function (cors) {
+    var im = new Image(); im.decoding = 'async';
+    if (cors) im.crossOrigin = 'anonymous';
+    im.onload = function () {
+      var done = function () { rec.im = im; rec.ok = true; rec.cors = cors || P[i][0].indexOf('/') > 0; rec.cbs.forEach(function (f) { try { f(im); } catch (e) { console.error(e); } }); rec.cbs = []; };
+      if (im.decode) im.decode().then(done, done); else done();
+    };
+    im.onerror = function () { if (cors) go(false); };
+    im.src = src(i);
+  };
+  go(P[i][0].indexOf('/') < 0);
+  return rec;
+}
+
+/* ===================================================== music map (the conductor) ===================================================== */
+/* Each song was analysed once, offline (beats-1.json, beats-2.json): tempo, beat grid, downbeats, kick, snare and hi-hat onsets
+   (snapped to the 16th-note grid where they sit within a few ms of it), energy per band at 20 Hz, sections and drops.
+   The visuals read the song's own clock (audio.currentTime) against that map, so an effect lands on the beat, not a frame late. */
+var MUS = (function () {
+  var audio = $('bg-music');
+  var maps = [null, null];
+  function prep(d) {
+    var norm = function (list) {
+      var s = list.map(function (e) { return e[1]; }).sort(function (a, b) { return a - b; }), ref = s[Math.floor(s.length * 0.85)] || 1;
+      return list.map(function (e) { return [e[0], Math.min(1, e[1] / ref)]; });
+    };
+    d.kickN = norm(d.kick); d.snareN = norm(d.snare); d.hatN = norm(d.hat);
+    d.secT = d.sections.map(function (s) { return s[0]; });
+    d.secL = d.sections.map(function (s) { return s[1]; });
+    /* colour changes: at every section start, and every 8 bars inside a long section, always on a downbeat */
+    var B = [], barLen = 4 * d.period;
+    for (var i = 0; i < d.secT.length; i++) { var s1 = i + 1 < d.secT.length ? d.secT[i + 1] : d.dur; for (var t = d.secT[i]; t < s1 - barLen * 0.5; t += 8 * barLen) B.push(t); }
+    d.palB = B;
+    return d;
+  }
+  ['./beats-1.json', './beats-2.json'].forEach(function (u, i) {
+    fetch(u).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (d) { maps[i] = prep(d); }).catch(function () {});
+  });
+
+  /* the analyser, made on a real tap or click so the browser never mutes the song; only a refinement here */
+  /* audio output delay: measured from the AudioContext once there is one; until then a typical 25 ms */
+  var ac = null, an = null, buf = null, latency = 0.025;
   function hook() {
     if (an) return;
     try {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      var ac = new AC(), src = ac.createMediaElementSource(audio);
+      ac = new AC(); var srcN = ac.createMediaElementSource(audio);
       an = ac.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = .6;
-      src.connect(an); an.connect(ac.destination); buf = new Uint8Array(an.frequencyBinCount);
+      srcN.connect(an); an.connect(ac.destination); buf = new Uint8Array(an.frequencyBinCount);
       if (ac.state === 'suspended') ac.resume();
     } catch (_) { an = null; }
   }
@@ -166,64 +368,1059 @@ h1 { text-shadow: 0 0 calc(var(--beat) * 40px) rgba(var(--magenta), .5); }
     var go = function () { hook(); ['click', 'keydown', 'touchend'].forEach(function (e) { removeEventListener(e, go, true); }); };
     ['click', 'keydown', 'touchend'].forEach(function (e) { addEventListener(e, go, true); });
   };
-
-  var BEAMS = [
-    { x: .12, a: .55, w: .31, p: 0, h: 300 }, { x: .12, a: .35, w: .22, p: 2.1, h: 190 },
-    { x: .5, a: .0, w: .27, p: 1.2, h: 275 }, { x: .5, a: .0, w: .19, p: 4.0, h: 320 }, { x: .5, a: .0, w: .35, p: 2.6, h: 190 },
-    { x: .88, a: -.55, w: .29, p: 3.3, h: 300 }, { x: .88, a: -.35, w: .24, p: .7, h: 275 }
-  ];
-  var HAZE = [{ h: 300, s: .07, p: 0 }, { h: 275, s: .05, p: 2 }, { h: 190, s: .06, p: 4 }];
-
-  function bass() {
+  function liveBass() {
     if (!an || audio.paused) return null;
     an.getByteFrequencyData(buf);
     var sum = 0; for (var i = 1; i <= 7; i++) sum += buf[i];
-    var v = sum / (7 * 255);
-    return Math.max(0, Math.min(1, (v - .42) / .5));
+    return clamp(((sum / (7 * 255)) - .42) / .5);
   }
 
+  /* the song's clock. currentTime can arrive in coarse steps on some browsers, so it is carried forward with the frame clock
+     and gently pulled back to each new reading; a seek or a new song snaps it. */
+  var anchorCt = 0, anchorNow = 0, lastCt = -1, lastSrc = '';
+  function mediaTime(now) {
+    var ct = audio.currentTime, s = audio.currentSrc;
+    if (s !== lastSrc) { lastSrc = s; anchorNow = 0; }
+    if (ct !== lastCt) {
+      lastCt = ct;
+      var pred = anchorCt + (now - anchorNow) / 1000 * (audio.playbackRate || 1);
+      if (!anchorNow || Math.abs(ct - pred) > 0.06) { anchorCt = ct; anchorNow = now; }
+      else { anchorCt += (ct - pred) * 0.2; }
+    }
+    return anchorCt + (now - anchorNow) / 1000 * (audio.playbackRate || 1);
+  }
+
+  /* an onset as light: rises over `att` seconds to land exactly on the onset, then falls with a musical release */
+  function bs(list, t) { var lo = 0, hi = list.length - 1, r = -1; while (lo <= hi) { var m = (lo + hi) >> 1; if (list[m][0] <= t) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
+  function env(list, t, att, rel) {
+    var i = bs(list, t + att), v = 0;
+    for (var k = i; k >= 0; k--) {
+      var d = t - list[k][0]; if (d > rel * 6) break;
+      var e = d < 0 ? smooth(1 + d / att) : Math.exp(-d / rel);
+      if (e * list[k][1] > v) v = e * list[k][1];
+    }
+    return v;
+  }
+  function bsN(a, t) { var lo = 0, hi = a.length - 1, r = -1; while (lo <= hi) { var m = (lo + hi) >> 1; if (a[m] <= t) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
+  function curve(arr, rate, t) { var f = t * rate, i = Math.floor(f), w = f - i; if (i < 0) return arr[0] / 99; if (i + 1 >= arr.length) return arr[arr.length - 1] / 99; return (arr[i] * (1 - w) + arr[i + 1] * w) / 99; }
+
+  /* palettes of laser colours: [hue A, hue B]; they change on 8-bar phrases, eased over two beats */
+  var PAL = [[300, 262], [192, 290], [326, 205], [272, 168], [345, 250], [180, 312], [285, 30], [210, 330]];
+  var MACRO = { intro: .32, groove: .62, build: .5, drop: .95, break: .26, outro: .36, idle: .26 };
+  var S = {
+    on: 0, playing: false, t: 0, track: 0, bpm: 120, beat: 0, beatPh: 0, bar: 0, barPh: 0, phrase: 0, sec: 'idle', secP: 0,
+    build: 0, drop: 0, kick: 0, snare: 0, hat: 0, low: 0, mid: 0, high: 0, energy: .26, hueA: 300, hueB: 262, live: 0, latency: 0,
+    nextDrop: -1, house: 0, beatE: 0
+  };
+  var energyS = { x: .26, v: 0 }, onS = { x: 0, v: 0 }, idleT = 0, ltT = 0, live = 0;
+  function update(now, dt) {
+    var m = maps[audio.currentSrc && audio.currentSrc.indexOf('music2') >= 0 ? 1 : 0];
+    var playing = !audio.paused && !audio.ended && audio.readyState >= 2 && !!m;
+    S.playing = playing;
+    spring(onS, playing ? 1 : 0, 3, dt); S.on = clamp(onS.x);
+    if (ac && now - ltT > 1000) { ltT = now; var lv = (ac.outputLatency || 0) + (ac.baseLatency || 0); if (lv > 0.001 && lv < 0.3) latency = lv; }
+    S.latency = latency;
+    if (playing) {
+      S.track = audio.currentSrc.indexOf('music2') >= 0 ? 1 : 0;
+      /* what the ear hears when this frame reaches the screen: one frame ahead, minus the audio output delay */
+      var t = mediaTime(now) + 1 / 60 - latency;
+      S.t = t; S.bpm = m.bpm;
+      var b = (t - m.first) / m.period;
+      S.beat = b; S.beatPh = b - Math.floor(b);
+      var bar = (b - m.down) / 4; S.bar = bar; S.barPh = bar - Math.floor(bar); S.phrase = Math.floor(bar / 8);
+      var si = Math.max(0, bs(m.sections, t)); S.sec = m.secL[si];
+      var s0 = m.secT[si], s1 = si + 1 < m.secT.length ? m.secT[si + 1] : m.dur; S.secP = clamp((t - s0) / (s1 - s0));
+      S.build = S.sec === 'build' ? S.secP : 0;
+      /* the drop: the light gathers in the last quarter second and lands on the downbeat, then lets go over a few bars */
+      var dv = 0, nd = -1;
+      for (var k = 0; k < m.drops.length; k++) {
+        var d = t - m.drops[k];
+        if (d >= -0.25 && d < 14) dv = Math.max(dv, d < 0 ? smooth(1 + d / 0.25) : Math.exp(-d / 2.4));
+        if (d < 0 && nd < 0) nd = m.drops[k];
+      }
+      S.drop = dv; S.nextDrop = nd;
+      S.kick = env(m.kickN, t, 0.03, 0.16);
+      S.snare = env(m.snareN, t, 0.025, 0.22);
+      S.hat = env(m.hatN, t, 0.012, 0.07);
+      S.low = curve(m.low, m.rate, t); S.mid = curve(m.mid, m.rate, t); S.high = curve(m.high, m.rate, t);
+      var lb = liveBass(); if (lb != null) live = damp(live, lb, 8, dt); S.live = live;
+      var target = S.sec === 'build' ? lerp(.42, .86, S.build) : (MACRO[S.sec] || .5);
+      /* the map decides; the live analyser (when there is one) only nudges by up to ten percent */
+      if (an) target *= lerp(.9, 1.1, live);
+      var et = clamp(target + 0.18 * (S.low - .5));
+      /* energy rises quickly into a drop and settles slowly */
+      spring(energyS, et, et > energyS.x ? 5 : 2, dt);
+      /* palette: anchored to the map; the change eases over the two beats before a boundary and lands on its downbeat */
+      var pb = m.palB, pi = Math.max(0, bsN(pb, t)), lead = 2 * m.period, off = S.track * 3;
+      var A = PAL[(pi + off) % PAL.length], hA = A[0], hB = A[1];
+      if (pi + 1 < pb.length && t > pb[pi + 1] - lead) { var N2 = PAL[(pi + 1 + off) % PAL.length], pw = smooth(clamp((t - (pb[pi + 1] - lead)) / lead)); hA = hueMix(A[0], N2[0], pw); hB = hueMix(A[1], N2[1], pw); }
+      S.hueA = hA; S.hueB = hB; S.phrase = pi;
+      /* the beat as a soft pulse: a 50 ms rise that peaks on the beat, a quarter-second release */
+      var before = (1 - S.beatPh) * m.period, after = S.beatPh * m.period;
+      S.beatE = before < 0.05 ? smooth(1 - before / 0.05) : Math.exp(-after / 0.25);
+    } else {
+      /* no music: a slow, calm idle clock, no pulses */
+      idleT += dt; S.t = idleT; S.bpm = 60;
+      S.beat = idleT * 0.5; S.beatPh = S.beat % 1; S.bar = S.beat / 4; S.barPh = S.bar % 1;
+      S.kick = damp(S.kick, 0, 6, dt); S.snare = damp(S.snare, 0, 6, dt); S.hat = damp(S.hat, 0, 6, dt); S.drop = damp(S.drop, 0, 2, dt);
+      S.build = damp(S.build, 0, 2, dt); S.sec = 'idle'; S.beatE = damp(S.beatE, 0, 4, dt);
+      spring(energyS, MACRO.idle, 1.2, dt);
+      var ip = Math.floor(idleT / 24), iw = smooth(clamp((idleT - ip * 24) / 3));
+      var A2 = PAL[ip % PAL.length], B2 = PAL[(ip + PAL.length - 1) % PAL.length];
+      S.hueA = hueMix(B2[0], A2[0], iw); S.hueB = hueMix(B2[1], A2[1], iw);
+    }
+    S.energy = clamp(energyS.x, 0, 1.1);
+    return S;
+  }
+  return { S: S, update: update, maps: maps, audio: audio, mediaTime: mediaTime, get an() { return an; }, get ac() { return ac; } };
+})();
+
+/* ===================================================== the film ===================================================== */
+if (calm) document.body.classList.add('calm'); else document.body.classList.add('live');
+var main = $('main');
+var heroStage = $('hero-stage'), heroCopy = $('hero-copy'), title = $('title');
+/* the title, one span per letter, so the canvas can set each letter as a window into the lit photo */
+var LET = title.textContent.split(''); title.textContent = '';
+var letSpans = LET.map(function (c) { var s = el('span', null, c); s.setAttribute('aria-hidden', 'true'); title.appendChild(s); return s; });
+$('hint').firstChild.nodeValue = calm ? 'Scroll through the night' : fine ? 'Move your light over the photo, then scroll' : 'Touch the photo and move your finger, then scroll';
+
+var acts = ACTS.map(function (A, ai) {
+  var N = A.b - A.a;
+  var U = A.wall ? N + 0.75 + 2.5 : A.end ? N + 0.75 + 3.9 : N + 1.1;
+  var sec = el('section', 'track act'); sec.style.height = 'calc(var(--sv) * ' + Math.round((U + 1) * 100) + ')';
+  var stage = el('div', 'stage film-stage');
+  var head = el('div', 'act-head');
+  var t0 = P[A.a][3], t1 = P[A.b - 1][3];
+  head.appendChild(el('p', 'act-n', 'Act ' + A.n));
+  var h2 = el('h2', 'act-t'); h2.setAttribute('aria-label', A.t);
+  A.t.split(' ').forEach(function (w, i) { if (i) h2.appendChild(document.createTextNode(' ')); var m = el('span', 'w'); m.setAttribute('aria-hidden', 'true'); m.appendChild(el('span', null, w)); h2.appendChild(m); });
+  head.appendChild(h2);
+  head.appendChild(el('p', 'act-time', t0 === t1 ? t0 : t0 + ' to ' + t1));
+  stage.appendChild(head);
+  var note = null, endCopy = null;
+  var floorBtn = null, finKick = null;
+  if (A.wall) {
+    note = el('p', 'act-note'); note.innerHTML = '<b>The floor</b>Every tile is a photo of the night, and together they make the group.<br>' + (fine ? 'Move over the floor, click and your light lands on the beat.' : 'Touch the floor and your light lands on the beat.'); stage.appendChild(note);
+    floorBtn = el('button', 'floor-btn', 'Light the whole floor'); floorBtn.type = 'button'; floorBtn.setAttribute('aria-pressed', 'false'); stage.appendChild(floorBtn);
+  }
+  if (A.end) {
+    finKick = el('p', 'fin-kick', 'Last call \u00b7 ' + t1); finKick.setAttribute('aria-hidden', 'true'); stage.appendChild(finKick);
+    endCopy = el('p', 'end-copy'); endCopy.innerHTML = '<b>' + t1 + '</b>Thank you for dancing until the very end.'; stage.appendChild(endCopy);
+  }
+  var caps = [];
+  for (var ci = A.a; ci < A.b; ci++) { var cp = calm ? null : makeCap(ci); if (cp) { stage.appendChild(cp.el); stage.appendChild(cp.sr); } caps.push(cp); }
+  sec.appendChild(stage);
+  /* the calm version: the same photos as a still, quiet grid */
+  var grid = el('div', 'calm-grid calm-only');
+  for (var i = A.a; i < A.b; i++) { var f = el('figure'), im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.width = P[i][1]; im.height = P[i][2]; if (calm) im.src = src(i); f.appendChild(im); var fc = el('figcaption', null, P[i][3]); calmCap(i, fc); f.appendChild(fc); grid.appendChild(f); }
+  sec.appendChild(grid);
+  if (A.end) { var ce = el('div', 'calm-end calm-only'); ce.appendChild(el('p', null, 'Lights on')); sec.appendChild(ce); }
+  main.appendChild(sec);
+  return { A: A, ai: ai, N: N, U: U, el: sec, stage: stage, head: head, note: note, endCopy: endCopy, floorBtn: floorBtn, caps: caps, finKick: finKick, lastKick: -1, p: -1, top: 0, h: 0, inFlag: false, lastHead: -1, lastNote: -1, lastEnd: -1 };
+});
+/* the hero photo may have a caption too: it shows once the light has opened the whole photo */
+var heroCap = calm ? null : makeCap(0);
+if (heroCap) { heroStage.appendChild(heroCap.el); heroStage.appendChild(heroCap.sr); }
+if (calm && capFor(0)) { var hc0 = el('div', 'calm-cap'); calmCap(0, hc0); heroCopy.appendChild(hc0); }
+
+/* ===================================================== the ride home =====================================================
+   The last scene, after LIGHTS ON: the warm house light goes back to night, a cinema screen opens from a thin line of light
+   and the drive home plays, muted, while the music goes on. Calm and reduced motion: the still frame with a play button */
+var RIDE = (function () {
+  var sec = el('section', 'track ride' + (calm ? ' still' : '')); sec.id = 'ride';
+  if (!calm) sec.style.height = 'calc(var(--sv) * 300)';
+  var stage = el('div', 'stage ride-stage');
+  var screen = el('div', 'ride-screen'); screen.setAttribute('role', 'img'); screen.setAttribute('aria-label', 'The drive home at night, seen from the car');
+  var v = document.createElement('video');
+  v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+  v.preload = calm ? 'none' : 'metadata'; v.poster = './final-poster.jpg'; v.disablePictureInPicture = true; v.setAttribute('disableremoteplayback', '');
+  v.src = './final.mp4';
+  screen.appendChild(v);
+  screen.appendChild(el('i', 'ride-vig'));
+  var grain = el('i', 'ride-grain'); screen.appendChild(grain);
+  var slit = el('i', 'ride-slit'); screen.appendChild(slit);
+  var play = el('button', 'ride-play', 'Play the ride home'); play.type = 'button'; screen.appendChild(play);
+  stage.appendChild(screen);
+  /* the owner's own words for the video, from CAPTIONS.video, replace the default line */
+  var vc = CAPTIONS.video || {}, line = el('p', 'ride-line'), lb = document.createElement('b');
+  lb.textContent = vc.title || (vc.text ? '' : 'After the lights'); if (lb.textContent) line.appendChild(lb);
+  line.appendChild(document.createTextNode(vc.text || (vc.title ? '' : 'And then, the ride home.')));
+  stage.appendChild(line);
+  sec.appendChild(stage);
+  main.appendChild(sec);
+  var tail = el('div', 'ride-tail'); tail.setAttribute('aria-hidden', 'true'); main.appendChild(tail);
+  /* film grain: one small noise tile, made once */
+  (function () { var n = mk(128, 128), x = n.getContext('2d'), d = x.createImageData(128, 128); for (var k = 0; k < d.data.length; k += 4) { var g = Math.random() * 255 | 0; d.data[k] = d.data[k + 1] = d.data[k + 2] = g; d.data[k + 3] = 255; } x.putImageData(d, 0, 0); grain.style.backgroundImage = 'url(' + n.toDataURL() + ')'; })();
+  play.addEventListener('click', function () { if (v.ended) v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); sec.classList.remove('still'); });
+  v.addEventListener('ended', function () { if (calm) { play.textContent = 'Play it again'; sec.classList.add('still'); } });
+  if (calm) return { sec: sec };
+
+  var api = { sec: sec, video: v, night: 0 };
+  var want = false, lastK = { bg: -1, open: -1, line: -1, dim: -1 }, ticking = false, near = false;
+  var mix = function (t) { return 'rgb(' + Math.round(lerp(36, 5, t)) + ',' + Math.round(lerp(24, 4, t)) + ',' + Math.round(lerp(15, 7, t)) + ')'; };
+  function setPlay(on) {
+    if (on === want) return; want = on;
+    if (on) { if (v.ended) return; var pr = v.play(); if (pr && pr.catch) pr.catch(function () { want = false; }); }
+    else if (!v.paused) v.pause();
+  }
+  function update() {
+    ticking = false;
+    var r = sec.getBoundingClientRect(), H = stage.clientHeight || innerHeight, travel = Math.max(1, sec.offsetHeight - H);
+    if (!near && r.top < innerHeight * 2.5) { near = true; v.preload = 'auto'; }
+    var vis = r.bottom > 0 && r.top < innerHeight;
+    var p = clamp(-r.top / travel);
+    if (!vis) { api.night = 0; setPlay(false); if (r.top > 0 && v.ended) v.currentTime = 0; return; }
+    /* the house light goes back to night */
+    var bg = smooth(seg(p, 0, 0.14)); api.night = r.bottom > innerHeight * 0.5 ? bg : 0; if (Math.abs(bg - lastK.bg) > 0.003) { lastK.bg = bg; stage.style.backgroundColor = mix(bg); }
+    /* the screen opens from a line of light */
+    var open = inOutCubic(seg(p, 0.08, 0.32));
+    if (Math.abs(open - lastK.open) > 0.001) {
+      lastK.open = open;
+      var ins = ((1 - open) * 50).toFixed(2) + '%';
+      screen.style.clipPath = 'inset(' + ins + ' 0 ' + ins + ' 0)';
+      screen.style.transform = 'scale(' + (1.05 - 0.05 * open).toFixed(4) + ')';
+      slit.style.opacity = (Math.sin(Math.PI * clamp(open * 1.6)) * 0.9 * (open > 0 ? 1 : seg(p, 0.03, 0.08))).toFixed(3);
+    }
+    var ln = smooth(seg(p, 0.44, 0.6)); if (Math.abs(ln - lastK.line) > 0.003) { lastK.line = ln; line.style.opacity = ln.toFixed(3); line.style.transform = 'translateY(' + ((1 - ln) * 14).toFixed(1) + 'px)'; }
+    /* at the very end the screen dims into the dark before the page ends */
+    var dim = 1 - 0.55 * smooth(seg(p, 0.88, 1)); if (Math.abs(dim - lastK.dim) > 0.003) { lastK.dim = dim; screen.style.opacity = dim.toFixed(3); }
+    setPlay(open > 0.55);
+    if (p <= 0.02 && v.ended) { v.currentTime = 0; }
+  }
+  function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+  addEventListener('scroll', req, { passive: true }); addEventListener('resize', req, { passive: true });
+  document.addEventListener('visibilitychange', function () { if (document.hidden) { want = true; setPlay(false); } else req(); });
+  req();
+  api.update = update; return api;
+})();
+if (calm) {
+  var ch = el('img'); ch.src = src(0); ch.alt = ''; document.querySelector('.calm-hero').appendChild(ch);
+}
+
+/* ===================================================== the film engine ===================================================== */
+if (!calm) (function () {
+  var S = MUS.S;
+  var cv = $('film'), ctx = cv.getContext('2d');
+  var canBurn = blendOK(ctx, 'color-burn'), canSat = blendOK(ctx, 'saturation'), canColor = blendOK(ctx, 'color'), canScreen = blendOK(ctx, 'screen'), canMul = blendOK(ctx, 'multiply'), canOverlay = blendOK(ctx, 'overlay');
+  var vw = 0, vh = 0, scale = 1, cw = 0, chh = 0, SH = 0, LB = 0, desk = true, off = null, offx = null;
+  var hero = { el: $('hero'), stage: heroStage, p: -1, top: 0, h: 0 };
+  var tracks = [hero].concat(acts);
+  var filmTop = 0, filmEnd = 1;
+  /* where the photos are this frame (canvas pixels, viewport space): light from the rig, the haze and the blooms stay off them */
+  var EXCL = [], curY = 0;
+
+  /* ---------- sprites, made once ---------- */
+  function sprite(rgb) {
+    var s = 128, c = mk(s, s), x = c.getContext('2d'), g = x.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    for (var i = 0; i <= 16; i++) { var r = i / 16, a = r < 0.2 ? 1 : Math.pow(1 - smooth((r - 0.2) / 0.8), 1.7); g.addColorStop(r, 'rgba(' + rgb + ',' + a.toFixed(4) + ')'); }
+    x.fillStyle = g; x.fillRect(0, 0, s, s); return c;
+  }
+  var white = sprite('255,255,255');
+  var blob = function (c, x, y, r, a) { if (a <= 0.003 || r <= 0) return; c.globalAlpha = a > 1 ? 1 : a; c.drawImage(white, x - r, y - r, r * 2, r * 2); };
+  var hsla = function (h, s, l, a) { return 'hsla(' + (h | 0) + ',' + s + '%,' + l + '%,' + (a < 0 ? 0 : a > 1 ? 1 : a).toFixed(3) + ')'; };
+
+  /* ---------- measure (only on width changes and at start; never inside the scroll path) ---------- */
+  function measure() {
+    vw = innerWidth; vh = heroStage.clientHeight || innerHeight; desk = vw >= 760;
+    var chc = cv.clientHeight || innerHeight;
+    /* a phone gets a smaller pixel budget: every full-frame pass costs less */
+    scale = Math.min(Math.min(2, window.devicePixelRatio || 1), Math.sqrt((desk ? 2.6e6 : 1.2e6) / Math.max(1, vw * chc)));
+    cw = Math.round(vw * scale); chh = Math.round(chc * scale); SH = Math.round(vh * scale);
+    if (cv.width !== cw || cv.height !== chh) { cv.width = cw; cv.height = chh; }
+    if (!off || off.width !== cw || off.height !== SH) { off = mk(cw, SH); offx = off.getContext('2d'); }
+    LB = desk ? Math.round(Math.min(vh * 0.075, 66)) : 0;
+    document.documentElement.style.setProperty('--lb', LB + 'px');
+    var sy = scrollY;
+    tracks.forEach(function (t) { var r = t.el.getBoundingClientRect(); t.top = r.top + sy; t.h = t.el.offsetHeight; t.travel = Math.max(1, t.h - vh); });
+    filmTop = acts[0].top; filmEnd = acts[acts.length - 1].top + acts[acts.length - 1].travel;
+    heroMeasure(); FL.built = false; endMeasure();
+  }
+
+  /* ======================= the visitor's own light, and taps that land on the beat ======================= */
+  var HL = { x: 0, y: 0, tx: 0, ty: 0, power: 0, pt: 0, t: -99, touching: false };
+  var flares = [];
+  function nextEighth() {
+    var m = MUS.maps[S.track];
+    if (S.on > 0.5 && m) { var per = m.period / 2, b = (S.t - m.first) / per; return { at: m.first + Math.ceil(b + 0.12) * per, music: true }; }
+    return { at: performance.now() / 1000 + 0.05, music: false };
+  }
+  function tapAt(x, y) {
+    if (FL.vis > 0.3 && floorTap(x, y)) return;
+    var n = nextEighth();
+    flares.push({ x: x, y: y, at: n.at, music: n.music, h: S.hueA });
+    if (flares.length > 8) flares.shift();
+  }
+  var tStart = null, lastTouchEnd = -1e4;
+  var inHero = function (e) { return heroStage.contains(e.target); };
+  var isControl = function (e) { return e.target && e.target.closest && e.target.closest('a,button'); };
+  function handAim(x, y) { HL.tx = x; HL.ty = y; if (HL.power < 0.05) { HL.x = x; HL.y = y; } HL.pt = 1; HL.t = performance.now() / 1000; }
+  main.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch' || inHero(e)) return; handAim(e.clientX, e.clientY); }, { passive: true });
+  /* touch (from B): the light follows the moving finger, a little above it so it is not hidden; the page scrolls as normal */
+  main.addEventListener('touchstart', function (e) {
+    var t = e.touches[0]; if (!t || e.touches.length > 1) { HL.touching = false; return; }
+    tStart = [t.clientX, t.clientY, performance.now()];
+    if (!inHero(e)) { HL.touching = true; handAim(t.clientX, t.clientY - 34); }
+  }, { passive: true });
+  main.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (!t || !HL.touching) return; handAim(t.clientX, t.clientY - 34); }, { passive: true });
+  main.addEventListener('touchend', function (e) {
+    lastTouchEnd = performance.now(); HL.touching = false; HL.pt = 0;
+    var t = e.changedTouches[0];
+    if (t && tStart && !isControl(e) && Math.hypot(t.clientX - tStart[0], t.clientY - tStart[1]) < 10 && performance.now() - tStart[2] < 400) tapAt(t.clientX, t.clientY);
+  }, { passive: true });
+  main.addEventListener('touchcancel', function () { HL.touching = false; HL.pt = 0; }, { passive: true });
+  main.addEventListener('click', function (e) { if (performance.now() - lastTouchEnd < 700 || isControl(e)) return; tapAt(e.clientX, e.clientY); });
+  document.addEventListener('mouseleave', function () { HL.pt = 0; });
+  function handStep(dt) {
+    var now = performance.now() / 1000;
+    if (!HL.touching && now - HL.t > 1.8) HL.pt = 0;
+    HL.x = damp(HL.x, HL.tx, 14, dt); HL.y = damp(HL.y, HL.ty, 14, dt);
+    HL.power = damp(HL.power, HL.pt, HL.pt > HL.power ? 7 : 1.1, dt); if (HL.power < 0.002) HL.power = 0;
+  }
+
+  /* ======================= hero: the lantern, and the title as windows into the light ======================= */
+  var H = { img: null, COLOR: null, GRAY: null, C: null, cx: null, M: null, mx: null, ms: 1, R: 120, cover: [0, 0, 1, 1],
+    x: 0, y: 0, tx: 0, ty: 0, power: 0, pt: 0, stamps: [], last: [-1e4, -1e4], lt: 0, rv: 0, Y: 0,
+    LT: null, lx: null, G: null, gx: null, box: [0, 0, 1, 1], letters: [], font: '' };
+  var lastInput = -99, hover = false, touching = false;
+  var clock = function () { return performance.now() / 1000; };
+  want(0, function (im) { H.img = im; heroMeasure(); });
+  function heroMeasure() {
+    if (!H.img || !cw) return;
+    var iw = H.img.naturalWidth, ih = H.img.naturalHeight, s = Math.max(cw / iw, SH / ih), dw = iw * s, dh = ih * s;
+    H.cover = [clamp(cw / 2 - 0.5 * dw, cw - dw, 0), clamp(SH * 0.44 - 0.42 * dh, SH - dh, 0), dw, dh];
+    H.COLOR = mk(cw, SH); var cc = H.COLOR.getContext('2d'); cc.drawImage(H.img, H.cover[0], H.cover[1], dw, dh);
+    if (canScreen) { cc.globalCompositeOperation = 'screen'; cc.globalAlpha = 0.24; cc.drawImage(H.COLOR, 0, 0); cc.globalAlpha = 1; cc.globalCompositeOperation = 'source-over'; }
+    /* the dark room: almost black, cold, grey; only the faintest shapes */
+    H.GRAY = mk(cw, SH); var g = H.GRAY.getContext('2d'); g.drawImage(H.COLOR, 0, 0);
+    if (canSat) { g.globalCompositeOperation = 'saturation'; g.fillStyle = '#808080'; g.fillRect(0, 0, cw, SH); }
+    if (canMul) { g.globalCompositeOperation = 'multiply'; g.fillStyle = 'rgb(17,16,27)'; g.fillRect(0, 0, cw, SH); }
+    else { g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(5,4,7,.88)'; g.fillRect(0, 0, cw, SH); }
+    g.globalCompositeOperation = 'source-over';
+    H.C = mk(cw, SH); H.cx = H.C.getContext('2d');
+    H.ms = scale / 3; H.M = mk(vw * H.ms, vh * H.ms); H.mx = H.M.getContext('2d');
+    H.R = clamp(Math.min(vw, vh) * 0.26, 96, 230);
+    if (lastInput < 0) { var hm = heroHome(); H.x = H.tx = hm[0]; H.y = H.ty = hm[1]; }
+    lettersMeasure();
+  }
+  var heroHome = function () { return [vw * 0.5, vh * 0.36]; };
+  function lettersMeasure() {
+    if (!cw) return;
+    var cs = getComputedStyle(title), fs = parseFloat(cs.fontSize);
+    H.font = '600 ' + (fs * scale).toFixed(2) + 'px Cinzel, serif';
+    var sr = heroStage.getBoundingClientRect(), x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    var tc = mk(4, 4).getContext('2d'); tc.font = H.font; var mt = tc.measureText('H');
+    var asc = mt.fontBoundingBoxAscent != null ? mt.fontBoundingBoxAscent : fs * scale * 0.9;
+    var lift = heroCopy.getBoundingClientRect().top - (heroCopy.offsetTop + sr.top);
+    H.letters = letSpans.map(function (s) {
+      var r = s.getBoundingClientRect();
+      var L = { c: s.textContent, x: (r.left - sr.left) * scale, y: (r.top - sr.top - lift) * scale + asc, w: r.width * scale, h: r.height * scale, top: (r.top - sr.top - lift) * scale };
+      x0 = Math.min(x0, L.x); y0 = Math.min(y0, L.top); x1 = Math.max(x1, L.x + L.w); y1 = Math.max(y1, L.top + L.h); return L;
+    });
+    var pad = 40 * scale;
+    H.box = [Math.max(0, Math.floor(x0 - pad)), Math.max(0, Math.floor(y0 - pad)), 0, 0];
+    H.box[2] = Math.min(cw, Math.ceil(x1 + pad)) - H.box[0]; H.box[3] = Math.min(SH, Math.ceil(y1 + pad)) - H.box[1];
+    H.LT = mk(H.box[2], H.box[3]); H.lx = H.LT.getContext('2d');
+    H.G = mk(H.box[2] / 10, H.box[3] / 10); H.gx = H.G.getContext('2d');
+  }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lettersMeasure(); });
+  /* the copy is anchored at the bottom: when a line in it appears or goes (the tap prompt, the font arriving) the title moves, so measure again */
+  if (window.ResizeObserver) new ResizeObserver(function () { lettersMeasure(); }).observe(heroCopy);
+
+  function heroFrame(Y, p, dt) {
+    ctx.fillStyle = '#050407'; ctx.fillRect(0, 0, cw, SH);
+    if (!H.COLOR) return;
+    H.Y = Y / scale;
+    var now = clock(), active = touching || hover;
+    var wander = !active && now - lastInput > 2.6;
+    H.lt += dt * (0.55 + 0.6 * S.energy * S.on);
+    if (wander) {
+      var hm = heroHome();
+      /* nobody steering: the light sways over the group by itself, over two bars when the music plays */
+      var sway = S.on > 0.01 ? Math.sin(2 * Math.PI * (S.bar / 2)) * S.on + Math.sin(H.lt * 0.23) * (1 - S.on) : Math.sin(H.lt * 0.23);
+      H.tx = hm[0] + sway * Math.min(vw * 0.3, 320);
+      H.ty = hm[1] + Math.sin(H.lt * 0.31 + 1.3) * vh * 0.1;
+      H.pt = 0.85;
+    } else if (!active) H.pt = 0;
+    H.x = damp(H.x, H.tx, wander ? 3 : 16, dt); H.y = damp(H.y, H.ty, wander ? 3 : 16, dt);
+    H.power = damp(H.power, H.pt, H.pt > H.power ? 6 : 0.9, dt); if (H.power < 0.002) H.power = 0;
+    var R = H.R * (1 + 0.05 * S.beatE * S.on * S.energy + 0.05 * S.drop);
+    if (H.power > 0.06 && Math.hypot(H.x - H.last[0], H.y - H.last[1]) > R * 0.24) { H.last = [H.x, H.y]; H.stamps.push({ x: H.x, y: H.y, t0: now, a: H.power }); if (H.stamps.length > 120) H.stamps.shift(); }
+    while (H.stamps.length && now - H.stamps[0].t0 > 2.4) H.stamps.shift();
+    var rvT = smooth(seg(p, 0.34, 0.6)); H.rv += clamp(rvT - H.rv, -dt / 1.4, dt / 1.4);
+    var out = smooth(seg(p, 0.74, 0.98));
+    /* the mask, and only the part of the picture that is lit is composed (the rest stays the dark copy) */
+    var mx = H.mx, ms = H.ms, bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+    var grow = function (x, y, r) { if (x - r < bx0) bx0 = x - r; if (y - r < by0) by0 = y - r; if (x + r > bx1) bx1 = x + r; if (y + r > by1) by1 = y + r; };
+    mx.setTransform(1, 0, 0, 1, 0, 0); mx.globalCompositeOperation = 'source-over'; mx.clearRect(0, 0, H.M.width, H.M.height);
+    for (var i = 0; i < H.stamps.length; i++) { var st = H.stamps[i], k = 1 - (now - st.t0) / 2.4, rr = R * (0.7 + 0.24 * k); if (k * k * 0.8 * st.a > 0.003) { blob(mx, st.x * ms, st.y * ms, rr * ms, k * k * 0.8 * st.a); grow(st.x, st.y, rr); } }
+    var r = R * ms, hx = H.x * ms, hy = H.y * ms;
+    if (H.power > 0.003) {
+      blob(mx, hx, hy, r, H.power); grow(H.x, H.y, R * 1.45);
+      for (var j = 0; j < 5; j++) {
+        var a = j * 1.2566 + H.lt * 0.17 + Math.sin(H.lt * 0.5 + j * 2.1) * 0.5, d = r * (0.3 + 0.05 * Math.sin(H.lt * 0.8 + j * 1.7));
+        blob(mx, hx + Math.cos(a) * d, hy + Math.sin(a) * d, r * (0.76 + 0.07 * Math.sin(H.lt * 0.9 + j * 2.6)), H.power * 0.55);
+      }
+    }
+    var full = H.rv > 0.001;
+    if (full) blob(mx, hx, hy, inOutSine(H.rv) * Math.hypot(H.M.width, H.M.height) * 2.6, Math.min(1, H.rv * 3));
+    mx.globalAlpha = 1;
+    var z = 1 + 0.045 * smooth(p);
+    ctx.save(); ctx.translate(cw / 2, SH * 0.45); ctx.scale(z, z); ctx.translate(-cw / 2, -SH * 0.45);
+    ctx.drawImage(H.GRAY, 0, 0);
+    var lit = full || bx1 > bx0;
+    if (lit) {
+      var X0 = full ? 0 : clamp(Math.floor(bx0 * scale), 0, cw), Y0 = full ? 0 : clamp(Math.floor(by0 * scale), 0, SH);
+      var X1 = full ? cw : clamp(Math.ceil(bx1 * scale), 0, cw), Y1 = full ? SH : clamp(Math.ceil(by1 * scale), 0, SH);
+      if (X1 - X0 > 1 && Y1 - Y0 > 1) {
+        var c = H.cx; c.save(); c.beginPath(); c.rect(X0, Y0, X1 - X0, Y1 - Y0); c.clip();
+        c.globalCompositeOperation = 'copy'; c.drawImage(H.COLOR, X0, Y0, X1 - X0, Y1 - Y0, X0, Y0, X1 - X0, Y1 - Y0);
+        c.globalCompositeOperation = 'destination-in'; c.drawImage(H.M, 0, 0, cw, SH);
+        c.restore();
+        ctx.drawImage(H.C, X0, Y0, X1 - X0, Y1 - Y0, X0, Y0, X1 - X0, Y1 - Y0);
+      }
+    }
+    /* the visitor's light: laser-coloured at its rim, and its cone through the haze from a fixture above */
+    var px = H.x * scale, py = H.y * scale, Rs = R * scale, hue = S.hueA;
+    /* the visitor's light: only a soft pool where the pointer is, warm in the middle with a trace of the rig's colour at
+       its rim and a long natural falloff; no visible cone */
+    if (H.power > 0.01) {
+      ctx.globalCompositeOperation = 'lighter';
+      var Rg = Rs * 1.5, g = ctx.createRadialGradient(px, py, 0, px, py, Rg);
+      var liftA = (0.8 + 0.2 * S.energy * S.on) * H.power * (1 - H.rv * 0.7);
+      g.addColorStop(0, 'rgba(255,236,214,' + (0.07 * liftA).toFixed(4) + ')');
+      g.addColorStop(0.35, 'rgba(255,226,200,' + (0.045 * liftA).toFixed(4) + ')');
+      g.addColorStop(0.62, hsla(hue, 70, 62, 0.03 * liftA));
+      g.addColorStop(0.82, hsla(hue, 70, 58, 0.012 * liftA));
+      g.addColorStop(1, hsla(hue, 70, 55, 0));
+      ctx.fillStyle = g; ctx.fillRect(px - Rg, py - Rg, Rg * 2, Rg * 2);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.restore();
+    var copyO = 1 - smooth(seg(p, 0.05, 0.26));
+    var bg = ctx.createLinearGradient(0, SH * 0.42, 0, SH);
+    bg.addColorStop(0, 'rgba(5,4,7,0)'); bg.addColorStop(0.55, 'rgba(5,4,7,' + (0.62 * copyO).toFixed(3) + ')'); bg.addColorStop(1, 'rgba(5,4,7,' + (0.84 * copyO).toFixed(3) + ')');
+    ctx.fillStyle = bg; ctx.fillRect(0, SH * 0.42, cw, SH * 0.58);
+    if (copyO > 0.003) lettersDraw(copyO, -(1 - copyO) * 40 * scale);
+    if (out > 0.001) { ctx.fillStyle = 'rgba(5,4,7,' + (out * 0.97).toFixed(3) + ')'; ctx.fillRect(0, 0, cw, SH); }
+  }
+  /* the title: each letter a window onto the lit photo; a soft light runs along the letters on the 16th notes */
+  function lettersDraw(alpha, dy) {
+    if (!H.LT || !H.letters.length) return;
+    var b = H.box, lx = H.lx, n = H.letters.length;
+    lx.setTransform(1, 0, 0, 1, 0, 0); lx.globalCompositeOperation = 'source-over'; lx.globalAlpha = 1; lx.clearRect(0, 0, b[2], b[3]);
+    lx.font = H.font; lx.textBaseline = 'alphabetic'; lx.fillStyle = '#fff';
+    var chase = S.on > 0.01 ? (S.beat * 4) % (n + 6) : (H.lt * 2) % (n + 6);
+    var bumps = [];
+    for (var i = 0; i < n; i++) {
+      var L = H.letters[i], d = i - chase + 3, bump = Math.exp(-0.5 * d * d / 0.8) * (0.3 + 0.4 * S.on);
+      bumps.push(bump);
+      lx.fillText(L.c.toUpperCase(), L.x - b[0], L.y - b[1] - 2 * bump * S.energy * scale);
+    }
+    lx.globalCompositeOperation = 'source-in';
+    lx.drawImage(H.COLOR, b[0], b[1], b[2], b[3], 0, 0, b[2], b[3]);
+    lx.globalCompositeOperation = 'source-atop';
+    lx.fillStyle = 'rgba(255,240,250,.2)'; lx.fillRect(0, 0, b[2], b[3]);
+    for (var j = 0; j < n; j++) if (bumps[j] > 0.02) { var Lj = H.letters[j]; lx.fillStyle = hsla(S.hueA, 100, 72, 0.4 * bumps[j]); lx.fillRect(Lj.x - b[0] - 4, 0, Lj.w + 8, b[3]); }
+    lx.globalCompositeOperation = 'source-over';
+    H.gx.clearRect(0, 0, H.G.width, H.G.height); H.gx.drawImage(H.LT, 0, 0, H.G.width, H.G.height);
+    ctx.globalAlpha = alpha * (0.3 + 0.15 * S.energy * S.on);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(H.G, b[0], b[1] + dy, b[2], b[3]);
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = alpha;
+    ctx.drawImage(H.LT, b[0], b[1] + dy);
+    ctx.globalAlpha = 1;
+  }
+  /* lantern input. Mouse: the light goes where you point. Touch (from B): it follows the moving finger, a little above it,
+     with passive listeners so the page always scrolls; it lingers softly when the finger lifts */
+  var local = function (x, y) { return [x, y - H.Y]; };
+  function aim(pt, snap) { H.tx = pt[0]; H.ty = pt[1]; if (snap && H.power < 0.08) { H.x = pt[0]; H.y = pt[1]; H.last = [pt[0], pt[1]]; } H.pt = 1; lastInput = clock(); }
+  heroStage.addEventListener('pointermove', function (e) { if (e.pointerType === 'touch') return; hover = true; aim(local(e.clientX, e.clientY), false); });
+  heroStage.addEventListener('pointerenter', function (e) { if (e.pointerType === 'touch') return; hover = true; aim(local(e.clientX, e.clientY), true); });
+  heroStage.addEventListener('pointerleave', function (e) { if (e.pointerType === 'touch') return; hover = false; lastInput = clock(); });
+  heroStage.addEventListener('touchstart', function (e) { var t = e.touches[0]; if (!t || e.touches.length > 1) { touching = false; return; } touching = true; aim(local(t.clientX, t.clientY - 34), true); }, { passive: true });
+  heroStage.addEventListener('touchmove', function (e) { var t = e.touches[0]; if (!t || !touching) return; aim(local(t.clientX, t.clientY - 34), false); }, { passive: true });
+  var endTouch = function () { touching = false; lastInput = clock(); };
+  heroStage.addEventListener('touchend', endTouch, { passive: true }); heroStage.addEventListener('touchcancel', endTouch, { passive: true });
+
+  /* ======================= acts: prints develop out of the dark; the photos themselves stay clean ======================= */
+  function photoRect(i, slot) {
+    var im = IM[i] && IM[i].im, iw = im ? im.naturalWidth : P[i][1], ih = im ? im.naturalHeight : P[i][2];
+    var bw = desk ? cw * 0.56 : cw * 0.86, bh = desk ? (SH - 2 * LB * scale) * 0.8 : SH * 0.62;
+    var s = Math.min(bw / iw, bh / ih), dw = iw * s, dh = ih * s;
+    var cx = cw / 2 + (desk ? slot * cw * 0.075 : 0), cy = SH * (desk ? 0.5 : 0.47);
+    return [cx - dw / 2, cy - dh / 2, dw, dh];
+  }
+  /* one print. q: its own scroll clock (develops from -0.22, holds, leaves after 0.72). Prints are added like light, so two
+     crossing look like two projectors, never like a cut */
+  function drawPrint(i, q, slot) {
+    var rec = IM[i]; if (!rec || !rec.ok) return null;
+    var im = rec.im, r = photoRect(i, slot);
+    var e = smooth(seg(q, 0.72, 1.06));
+    var d = smooth(seg(q, -0.22, 0.3)), col = smooth(seg(q, -0.1, 0.25));
+    var expo = d * (1 - e);
+    if (expo < 0.002) return null;
+    var k = (1 + 0.05 * clamp(q, 0, 1)) * (1 - 0.05 * e);
+    var cx = r[0] + r[2] / 2 + slot * e * cw * 0.09, cy = r[1] + r[3] / 2 - (q - 0.5) * SH * 0.035;
+    var w = r[2] * k, h = r[3] * k, x = cx - w / 2, y = cy - h / 2;
+    var hue = S.hueA;
+    /* a soft spill of colour around the print, outside it only */
+    var ha = expo * (0.05 + 0.04 * S.energy + 0.03 * S.drop);
+    if (ha > 0.003) {
+      var HR = Math.max(w, h) * 0.9;
+      ctx.save(); ctx.beginPath(); ctx.rect(cx - HR, cy - HR, HR * 2, HR * 2); ctx.rect(x, y, w, h); ctx.clip('evenodd');
+      var hg = ctx.createRadialGradient(cx, cy, Math.min(w, h) * 0.45, cx, cy, HR);
+      hg.addColorStop(0, hsla(hue, 80, 52, ha)); hg.addColorStop(1, hsla(hue, 80, 50, 0));
+      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = hg; ctx.fillRect(cx - HR, cy - HR, HR * 2, HR * 2);
+      ctx.restore();
+    }
+    var X = Math.max(0, Math.floor(x)), Yy = Math.max(0, Math.floor(y)), W = Math.min(cw, Math.ceil(x + w)) - X, Hh = Math.min(SH, Math.ceil(y + h)) - Yy;
+    if (W <= 0 || Hh <= 0) return null;
+    var o = offx;
+    o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; o.globalAlpha = 1;
+    o.clearRect(X, Yy, W, Hh);
+    o.drawImage(im, x, y, w, h);
+    /* out of the dark, highlights first: colour-burn with a grey that rises from black to white (skipped once developed) */
+    if (expo < 0.999) {
+      var gk = Math.round(6 + 249 * inOutSine(expo));
+      if (canBurn) { o.globalCompositeOperation = 'color-burn'; o.fillStyle = 'rgb(' + gk + ',' + gk + ',' + gk + ')'; o.fillRect(X, Yy, W, Hh); }
+      o.globalCompositeOperation = 'multiply'; o.fillStyle = 'rgb(' + gk + ',' + gk + ',' + gk + ')'; o.fillRect(X, Yy, W, Hh);
+    }
+    /* for a moment the print shows in the rig's colour only, then its own colour comes */
+    if (col < 0.999) {
+      if (canSat) { o.globalCompositeOperation = 'saturation'; o.globalAlpha = (1 - col) * 0.7; o.fillStyle = '#808080'; o.fillRect(X, Yy, W, Hh); }
+      if (canColor) { o.globalCompositeOperation = 'color'; o.globalAlpha = (1 - col) * 0.4; o.fillStyle = hsla(hue, 80, 55, 1); o.fillRect(X, Yy, W, Hh); }
+      o.globalAlpha = 1;
+    }
+    /* one soft sweep of light as it develops, driven by the scroll only */
+    var sd = seg(q, -0.16, 0.42);
+    if (sd > 0 && sd < 1) {
+      var sweepPos = lerp(-0.25, 1.25, inOutSine(sd)), sweepA = 0.16 * Math.sin(Math.PI * sd);
+      var ang = -0.55, ux = Math.cos(ang), uy = Math.sin(ang), diag = Math.abs(w * ux) + Math.abs(h * uy);
+      var sx = x + w / 2 + (sweepPos - 0.5) * diag * ux, sy = y + h / 2 + (sweepPos - 0.5) * diag * uy, bw2 = diag * 0.16;
+      var sg = o.createLinearGradient(sx - ux * bw2, sy - uy * bw2, sx + ux * bw2, sy + uy * bw2);
+      sg.addColorStop(0, hsla(hue, 60, 80, 0)); sg.addColorStop(0.5, hsla(hue, 60, 85, sweepA)); sg.addColorStop(1, hsla(hue, 60, 80, 0));
+      o.globalCompositeOperation = 'lighter'; o.fillStyle = sg; o.fillRect(X, Yy, W, Hh);
+    }
+    /* the drop gives the print only a slow, faint glow */
+    var sw = 0.045 * S.drop * S.on * expo;
+    if (sw > 0.004 && canScreen) { o.globalCompositeOperation = 'screen'; o.globalAlpha = sw; o.drawImage(im, x, y, w, h); o.globalAlpha = 1; }
+    o.globalCompositeOperation = 'source-over';
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.drawImage(off, X, Yy, W, Hh, X, Yy, W, Hh);
+    ctx.globalCompositeOperation = 'source-over';
+    var pad = 30 * scale;
+    if (expo > 0.02) EXCL.push([x - pad, y + curY - pad, w + 2 * pad, h + 2 * pad]);
+    return { expo: expo };
+  }
+
+  /* ---------- captions: placed in the margin beside the print (desktop) or under it (phone); started on the 16th-note grid ---------- */
+  function capPlace(c, r, side) {
+    if (side === 'h') { var hs = c.el.style; c.el.className = 'cap h'; hs.left = hs.top = hs.width = ''; c.box = [c.el.offsetLeft, c.el.offsetTop, c.el.offsetWidth, c.el.offsetHeight]; return; }
+    var x = r[0] / scale, y = r[1] / scale, w = r[2] / scale, h = r[3] / scale, gap = 44, st = c.el.style, cls = 'cap';
+    var room = side < 0 ? vw - (x + w) - gap - 28 : x - gap - 28;
+    if (desk && side !== 0 && room >= 210) {
+      var cwid = Math.min(330, room);
+      st.width = cwid + 'px';
+      st.left = (side < 0 ? x + w + gap : x - gap - cwid) + 'px';
+      if (side > 0) cls += ' r';
+      st.top = '0px'; c.el.className = cls;
+      var ch = c.el.offsetHeight; st.top = Math.round(clamp(y + h * 0.62 - ch / 2, LB + 20, vh - LB - ch - 20)) + 'px';
+    } else {
+      cls += ' u'; c.el.className = cls;
+      var uw = Math.min(vw - 44, Math.max(w, 300));
+      st.width = uw + 'px'; st.left = Math.round((vw - uw) / 2) + 'px';
+      st.top = Math.round(Math.min(y + h * 1.03 + vh * 0.018 + 18, vh - 64 - c.el.offsetHeight)) + 'px';
+    }
+    c.box = [c.el.offsetLeft, c.el.offsetTop, c.el.offsetWidth, c.el.offsetHeight];
+  }
+  function capFire(c) {
+    var m = MUS.maps[S.track], live = S.on > 0.5 && m, six = live ? m.period / 4 : 0.125, wait = 0.04;
+    if (live) { var b = (S.t - m.first) / six; wait = m.first + Math.ceil(b + 0.3) * six - S.t; }
+    var n = c.letters.length, step = six * Math.max(1, Math.ceil(n / 24));
+    for (var j = 0; j < n; j++) c.letters[j].style.animationDelay = (wait + j * step).toFixed(3) + 's';
+    var tl = n ? wait + (n - 1) * step + 0.45 : wait;
+    c.line.style.transitionDelay = tl.toFixed(3) + 's';
+    for (var k = 0; k < c.words.length; k++) c.words[k].style.animationDelay = (tl + 0.4 + k * 0.07).toFixed(3) + 's';
+    c.el.style.setProperty('--glow', hsla(S.hueA, 100, 68, 0.6)); c.el.style.setProperty('--glow2', hsla(S.hueB, 100, 62, 0.35));
+    if (c.lit) { c.el.classList.remove('lit', 'set'); void c.el.offsetWidth; }
+    c.el.classList.add('lit', 'on'); c.lit = true; c.on = true; clearTimeout(c.off); clearTimeout(c.done);
+    c.done = setTimeout(function () { if (c.on) c.el.classList.add('set'); }, (tl + 0.4 + c.words.length * 0.07 + 1.1) * 1000);
+  }
+  function capStep(c, show, r, side) {
+    if (!c) return;
+    if (show && !c.on) { capPlace(c, r, side); capFire(c); }
+    else if (!show && c.on) { c.on = false; c.el.classList.remove('on'); clearTimeout(c.done); c.off = setTimeout(function () { if (!c.on) { c.el.classList.remove('lit', 'set'); c.lit = false; } }, 800); }
+    if (c.on && c.box) { var pad = 26 * scale; EXCL.push([c.box[0] * scale - pad, c.box[1] * scale + curY - pad, c.box[2] * scale + 2 * pad, c.box[3] * scale + 2 * pad]); }
+  }
+  function actFrame(T, Y, p, dt) {
+    var u = p * T.U, A = T.A, N = T.N;
+    var house = 0;
+    if (A.end) { house = endHouse(u - (0.75 + N), dt); }
+    ctx.fillStyle = house > 0.001 ? mixHex([5, 4, 7], [36, 24, 15], house) : '#050407'; ctx.fillRect(0, 0, cw, SH);
+    var clockI = A.a;
+    for (var i = 0; i < N; i++) {
+      var q = u - 0.75 - i;
+      if (q < -0.25 || q > 1.1) continue;
+      want(A.a + i);
+      drawPrint(A.a + i, q, desk ? (i % 2 ? 1 : -1) : 0);
+      if (T.caps[i]) { var sl = desk ? (i % 2 ? 1 : -1) : 0; capStep(T.caps[i], q > 0.12 && q < 0.68 && IM[A.a + i] && IM[A.a + i].ok, photoRect(A.a + i, sl), sl); }
+      if (q > -0.05) clockI = A.a + i;
+    }
+    for (var j = 0; j < N; j++) { if (u > j - 1.5) want(A.a + j); var qj = u - 0.75 - j; if (T.caps[j] && T.caps[j].on && (qj < -0.25 || qj > 1.1)) capStep(T.caps[j], false); }
+    if (A.wall) { var w = u - (0.75 + N - 0.25); if (w > -0.8) floorPrefetch(); if (w > 0) floorFrame(T, w, dt); else FL.vis = 0; }
+    if (A.end) { var o = u - (0.75 + N); if (o > -0.6) finalePrefetch(); endFrame(T, o, dt); }
+    T.clockI = clockI;
+    T.house = house;
+  }
+  function mixHex(a, b, t) { return 'rgb(' + Math.round(lerp(a[0], b[0], t)) + ',' + Math.round(lerp(a[1], b[1], t)) + ',' + Math.round(lerp(a[2], b[2], t)) + ')'; }
+
+  /* ======================= the floor (from B): every photo of the night as one picture of the group ======================= */
+  var FL = { built: false, pre: false, vis: 0, cols: 0, rows: 0, tw: 0, th: 0, DARK: null, LIT: null, AM: null, amx: null, GM: null, gmx: null, OUT: null, outx: null, light: null, ripples: [], all: 0, allT: 0, Y: 0, lastBuild: 0 };
+  function floorPrefetch() { if (FL.pre) return; FL.pre = true; for (var i = 0; i < P.length; i++) want(i, function () { FL.built = false; }); }
+  function coverDraw(c, im, x, y, w, h, fx, fy) { var iw = im.naturalWidth, ih = im.naturalHeight, s = Math.max(w / iw, h / ih), dw = iw * s, dh = ih * s; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.drawImage(im, x + (w - dw) * fx, y + (h - dh) * fy, dw, dh); c.restore(); }
+  function floorBuild() {
+    var now = performance.now(); if (now - FL.lastBuild < 500) return; FL.lastBuild = now;
+    var t = desk ? 36 : 30; FL.cols = Math.max(6, Math.round(vw / t)); FL.rows = Math.max(6, Math.round(vh / t));
+    var cols = FL.cols, rows = FL.rows, bw = cw, bh = SH, tw = FL.tw = bw / cols, th = FL.th = bh / rows;
+    var seed = 20260829, rnd = function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    var idx = new Uint8Array(cols * rows);
+    for (var j = 0; j < rows; j++) for (var i = 0; i < cols; i++) {
+      var pick = 0, tries = 0;
+      do { pick = Math.floor(rnd() * P.length); tries++; } while (tries < 20 && ((i && idx[j * cols + i - 1] === pick) || (j && idx[(j - 1) * cols + i] === pick) || (i && j && idx[(j - 1) * cols + i - 1] === pick)));
+      idx[j * cols + i] = pick;
+    }
+    var sheet = mk(bw, bh), sx = sheet.getContext('2d'), gp = Math.max(1, Math.round(1.5 * scale));
+    sx.fillStyle = '#030205'; sx.fillRect(0, 0, bw, bh); seed = 7;
+    for (j = 0; j < rows; j++) for (i = 0; i < cols; i++) {
+      var rec = IM[idx[j * cols + i]], fx = 0.25 + rnd() * 0.5, fy = 0.2 + rnd() * 0.5; if (!rec || !rec.ok) continue;
+      var x0 = Math.round(i * tw) + gp, y0 = Math.round(j * th) + gp, x1 = Math.round((i + 1) * tw) - gp, y1 = Math.round((j + 1) * th) - gp;
+      coverDraw(sx, rec.im, x0, y0, x1 - x0, y1 - y0, fx, fy);
+    }
+    var mask = mk(bw, bh), mxx = mask.getContext('2d'); mxx.fillStyle = '#000';
+    for (j = 0; j < rows; j++) for (i = 0; i < cols; i++) { var a0 = Math.round(i * tw) + gp, b0 = Math.round(j * th) + gp; mxx.fillRect(a0, b0, Math.round((i + 1) * tw) - gp - a0, Math.round((j + 1) * th) - gp - b0); }
+    /* lit: one flat colour per tile from the group photo, each tile's picture laid over it, and a little of the group itself */
+    var tgt = IM[0] && IM[0].ok ? IM[0].im : null;
+    FL.LIT = mk(bw, bh); var lx = FL.LIT.getContext('2d');
+    if (tgt) {
+      var small = mk(cols, rows), smx = small.getContext('2d'), mid = mk(cols * 4, rows * 4), mmx = mid.getContext('2d');
+      smx.imageSmoothingQuality = 'high'; mmx.imageSmoothingQuality = 'high';
+      coverDraw(mmx, tgt, 0, 0, mid.width, mid.height, 0.5, 0.55); smx.drawImage(mid, 0, 0, cols, rows);
+      lx.imageSmoothingEnabled = false; lx.drawImage(small, 0, 0, bw, bh); lx.imageSmoothingEnabled = true;
+      if (canOverlay) { lx.globalCompositeOperation = 'overlay'; lx.globalAlpha = 0.8; lx.drawImage(sheet, 0, 0); }
+      lx.globalCompositeOperation = 'source-over'; lx.globalAlpha = 0.42; coverDraw(lx, tgt, 0, 0, bw, bh, 0.5, 0.55); lx.globalAlpha = 1;
+      lx.globalCompositeOperation = 'destination-in'; lx.drawImage(mask, 0, 0); lx.globalCompositeOperation = 'source-over';
+    } else lx.drawImage(sheet, 0, 0);
+    FL.DARK = mk(bw, bh); var dx = FL.DARK.getContext('2d'); dx.drawImage(sheet, 0, 0);
+    if (canSat) { dx.globalCompositeOperation = 'saturation'; dx.fillStyle = '#808080'; dx.fillRect(0, 0, bw, bh); }
+    if (canMul) { dx.globalCompositeOperation = 'multiply'; dx.fillStyle = 'rgb(40,35,62)'; dx.fillRect(0, 0, bw, bh); } else { dx.fillStyle = 'rgba(5,4,8,.8)'; dx.fillRect(0, 0, bw, bh); }
+    dx.globalCompositeOperation = 'source-over';
+    FL.light = new Float32Array(cols * rows);
+    FL.AM = mk(cols, rows); FL.amx = FL.AM.getContext('2d'); FL.GM = mk(cols, rows); FL.gmx = FL.GM.getContext('2d'); FL.OUT = mk(bw, bh); FL.outx = FL.OUT.getContext('2d');
+    FL.built = true;
+  }
+  function floorTap(x, y) {
+    if (!FL.built) return false;
+    var i = x / vw * FL.cols - 0.5, j = (y - FL.Y) / vh * FL.rows - 0.5, n = nextEighth();
+    FL.ripples.push({ x: i, y: j, at: n.at, music: n.music, h: S.hueA }); if (FL.ripples.length > 12) FL.ripples.shift();
+    return true;
+  }
+  function floorFrame(T, w, dt) {
+    if (!FL.built) floorBuild();
+    if (!FL.built) return;
+    FL.Y = curY / scale;
+    var inA = smooth(seg(w, 0, 0.7)), outA = smooth(seg(w, 2.05, 2.45)), vis = inA * (1 - outA);
+    FL.vis = vis;
+    if (T.floorBtn) { var on = vis > 0.6; if (on !== T.btnOn) { T.btnOn = on; T.floorBtn.classList.toggle('on', on); } var bo = smooth(seg(w, 0.6, 0.9)) * (1 - smooth(seg(w, 1.95, 2.2))); if (Math.abs(bo - (T.lastBtn != null ? T.lastBtn : -1)) > 0.004) { T.lastBtn = bo; T.floorBtn.style.opacity = bo.toFixed(3); } }
+    if (vis <= 0.001) return;
+    FL.allT = clamp(FL.allT + (FL.all ? dt / 1.6 : -dt / 1.2));
+    var cols = FL.cols, rows = FL.rows, cxm = cols / 2 - 0.5, cym = rows / 2 - 0.5, sp = cols / 18, pl = S.on > 0.5, ty = S.sec;
+    var mt = pl ? S.t : performance.now() / 1000, m = MUS.maps[S.track];
+    var kicks = [];
+    if (pl && m && ty === 'drop') { for (var ki = bsT(m.kickN, S.t); ki >= 0; ki--) { var q0 = S.t - m.kickN[ki][0]; if (q0 > 1.6) break; if (m.kickN[ki][1] > 0.5) kicks.push(q0); } }
+    var hx = HL.power > 0.01 ? HL.x / vw * cols - 0.5 : -99, hy = HL.power > 0.01 ? (HL.y - FL.Y) / vh * rows - 0.5 : -99;
+    var amx = FL.amx, gmx = FL.gmx; amx.clearRect(0, 0, cols, rows); gmx.clearRect(0, 0, cols, rows);
+    var tnow = performance.now() / 1000;
+    for (var j = 0; j < rows; j++) for (var i = 0; i < cols; i++) {
+      var v;
+      if (!pl) v = 0.14 + 0.2 * (0.5 + 0.5 * Math.sin(tnow * 0.9 - (i + j) * 0.45));
+      else if (ty === 'build') { var fromB = rows - 1 - j; v = 0.06 + 0.5 * smooth(clamp(S.build * rows * 1.1 - fromB)); }
+      else if (ty === 'break' || ty === 'outro') v = 0.08 + 0.28 * (0.5 + 0.5 * Math.sin(2 * Math.PI * S.bar / 4 - (i - j) * 0.35));
+      else if (ty === 'drop') v = 0.12 + 0.15 * S.energy;
+      /* a slow wave across the floor over two bars, and only a small, soft lift on the beat (never a flashing pattern) */
+      else v = 0.1 + 0.24 * (0.5 + 0.5 * Math.sin(2 * Math.PI * S.bar / 2 - (i + j) * 0.32)) + 0.1 * S.beatE;
+      for (var r = 0; r < kicks.length; r++) { var dd = Math.hypot(i - cxm, j - cym), rr = kicks[r] * 9 * sp; v += Math.exp(-Math.pow((dd - rr) / 1.3, 2)) * Math.exp(-kicks[r] / 0.9) * 0.375; }
+      for (var f = 0; f < FL.ripples.length; f++) { var rp = FL.ripples[f], qq = (rp.music ? mt : tnow) - rp.at; if (qq < 0) continue; var d2 = Math.hypot(i - rp.x, j - rp.y), r2 = qq * 7 * sp; v += Math.exp(-Math.pow((d2 - r2) / 1.3, 2)) * Math.exp(-qq / 1.4); }
+      if (hx > -50) { var dh = Math.hypot(i - hx, j - hy); if (dh < 3) v += (1 - dh / 3) * 0.8 * HL.power; }
+      v += S.drop * 0.6;
+      v = clamp(Math.max(v, FL.allT));
+      if (v < 0.01) continue;
+      amx.globalAlpha = v; amx.fillStyle = '#000'; amx.fillRect(i, j, 1, 1);
+      var gg = v * (1 - FL.allT * 0.8); if (gg > 0.02) { gmx.globalAlpha = gg; gmx.fillStyle = hsla((i + j) % 2 ? S.hueA : S.hueB, 90, 60, 1); gmx.fillRect(i, j, 1, 1); }
+    }
+    while (FL.ripples.length && ((FL.ripples[0].music ? mt : tnow) - FL.ripples[0].at > 3)) FL.ripples.shift();
+    var ox = FL.outx;
+    ox.globalCompositeOperation = 'copy'; ox.drawImage(FL.LIT, 0, 0);
+    ox.globalCompositeOperation = 'destination-in'; ox.imageSmoothingEnabled = false; ox.drawImage(FL.AM, 0, 0, cw, SH); ox.imageSmoothingEnabled = true;
+    ox.globalCompositeOperation = 'source-over';
+    /* the floor switches on in a ring from the middle */
+    var o = offx; o.setTransform(1, 0, 0, 1, 0, 0); o.globalCompositeOperation = 'source-over'; o.globalAlpha = 1; o.clearRect(0, 0, cw, SH);
+    o.drawImage(FL.DARK, 0, 0); o.drawImage(FL.OUT, 0, 0);
+    o.globalCompositeOperation = 'lighter'; o.globalAlpha = 0.12; o.drawImage(FL.GM, 0, 0, cw, SH); o.globalAlpha = 1;
+    if (inA < 0.999) {
+      var maxR = Math.hypot(cw, SH) * 0.55, R = inOutCubic(inA) * maxR * 1.25, g = o.createRadialGradient(cw / 2, SH / 2, Math.max(0, R - maxR * 0.25), cw / 2, SH / 2, R + 1);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      o.globalCompositeOperation = 'destination-in'; o.fillStyle = g; o.fillRect(0, 0, cw, SH);
+    }
+    o.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = vis; ctx.drawImage(off, 0, 0); ctx.globalAlpha = 1;
+    /* tap rings */
+    ctx.globalCompositeOperation = 'lighter';
+    for (var f2 = 0; f2 < FL.ripples.length; f2++) {
+      var rq = FL.ripples[f2], qx = (rq.music ? mt : tnow) - rq.at; if (qx < 0) continue;
+      var ea = qx < 0.05 ? smooth(qx / 0.05) : Math.exp(-(qx - 0.05) / 0.6);
+      ctx.strokeStyle = hsla(rq.h, 100, 72, ea * 0.5 * vis); ctx.lineWidth = 2 * scale;
+      ctx.beginPath(); ctx.arc((rq.x + 0.5) * FL.tw, (rq.y + 0.5) * FL.th, qx * 7 * sp * FL.tw, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    var vg = ctx.createRadialGradient(cw / 2, SH / 2, Math.min(cw, SH) * 0.4, cw / 2, SH / 2, Math.hypot(cw, SH) * 0.6);
+    vg.addColorStop(0, 'rgba(5,4,7,0)'); vg.addColorStop(1, 'rgba(5,4,7,' + (0.6 * vis).toFixed(3) + ')');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, cw, SH);
+  }
+  function bsT(list, t) { var lo = 0, hi = list.length - 1, r = -1; while (lo <= hi) { var m = (lo + hi) >> 1; if (list[m][0] <= t) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
+  acts.forEach(function (T) { if (T.floorBtn) T.floorBtn.addEventListener('click', function () { FL.all = FL.all ? 0 : 1; T.floorBtn.textContent = FL.all ? 'Back to the dark' : 'Light the whole floor'; T.floorBtn.setAttribute('aria-pressed', FL.all ? 'true' : 'false'); }); });
+
+  /* ======================= the end: AFTERPARTY in photo letters (from B), then the lights come on and LIGHTS ON closes ======================= */
+  var LETTER_PHOTOS = [7, 8, 10, 11, 12, 13, 14, 15, 16, 18];
+  var EN = { TYPE: null, MASK: null, mx: null, G: null, gx: null, house: 0, word: 'LIGHTS ON', LC: null, GL: null, wordBox: null, pre: false, fontOK: false, glow: 0 };
+  function finalePrefetch() { if (EN.pre) return; EN.pre = true; LETTER_PHOTOS.concat([ACTS[ACTS.length - 1].b - 1]).forEach(function (i) { want(i, function () { EN.LC = null; }); }); }
+  function endMeasure() {
+    if (!cw) return;
+    EN.TYPE = mk(cw, SH); EN.MASK = mk(cw, SH); EN.mx = EN.MASK.getContext('2d');
+    var x = EN.TYPE.getContext('2d'), fam = "Cinzel, 'Times New Roman', serif";
+    x.font = '900 100px ' + fam; var mw = x.measureText(EN.word).width || 1, m = x.measureText('H'), cap = (m.actualBoundingBoxAscent || 70) / 100;
+    var fs = Math.min(cw * (desk ? 0.8 : 0.9) / mw * 100, SH * 0.34 / cap);
+    x.font = '900 ' + fs + 'px ' + fam; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#000';
+    x.fillText(EN.word, cw / 2, SH * 0.44 + cap * fs / 2);
+    EN.G = mk(cw / 12, SH / 12); EN.gx = EN.G.getContext('2d');
+    EN.LC = null;
+  }
+  if (document.fonts && document.fonts.load) document.fonts.load("900 64px 'Cinzel'", 'AFTERPARTY LIGHTS ON').then(function () { EN.fontOK = true; endMeasure(); }, function () {});
+  /* the word, each letter a window onto a different photo of the party, and a neon glow made once from the same shapes */
+  function finaleLetters() {
+    if (!LETTER_PHOTOS.every(function (i) { return IM[i] && IM[i].ok; })) return false;
+    var wide = vw / vh > 1.05, lines = wide ? ['AFTERPARTY'] : ['AFTER', 'PARTY'];
+    var fam = "Cinzel, 'Times New Roman', serif", t = mk(8, 8).getContext('2d');
+    t.font = '900 100px ' + fam; var mw = Math.max.apply(null, lines.map(function (l) { return t.measureText(l).width; })) || 1, cap = (t.measureText('H').actualBoundingBoxAscent || 70) / 100;
+    var fsz = Math.min(cw * (wide ? 0.88 : 0.9) / mw * 100, SH * (wide ? 0.36 : 0.26) / cap), lh = cap * fsz * 1.22;
+    EN.LC = mk(cw, SH); var lc = EN.LC.getContext('2d'); EN.GL = mk(cw, SH); var gl = EN.GL.getContext('2d');
+    var n = 0, y0 = SH * 0.46 - (lines.length * lh - (lh - cap * fsz)) / 2 + cap * fsz, bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
+    lines.forEach(function (line, li) {
+      t.font = '900 ' + fsz + 'px ' + fam; var lw = t.measureText(line).width, x = cw / 2 - lw / 2, base = y0 + li * lh;
+      for (var c = 0; c < line.length; c++) {
+        var chr = line[c], adv = t.measureText(chr).width, bx = Math.floor(x - fsz * 0.06), by = Math.floor(base - cap * fsz - fsz * 0.08), bwid = Math.ceil(adv + fsz * 0.12), bhei = Math.ceil(cap * fsz + fsz * 0.16);
+        var tile = mk(bwid, bhei), tx = tile.getContext('2d'); tx.font = '900 ' + fsz + 'px ' + fam; tx.textBaseline = 'alphabetic'; tx.fillStyle = '#000'; tx.fillText(chr, x - bx, base - by);
+        tx.globalCompositeOperation = 'source-in'; coverDraw(tx, IM[LETTER_PHOTOS[n % LETTER_PHOTOS.length]].im, 0, 0, bwid, bhei, 0.5, 0.35);
+        lc.drawImage(tile, bx, by);
+        var hue = [300, 192, 326, 272, 205][n % 5];
+        gl.save(); gl.font = '900 ' + fsz + 'px ' + fam; gl.textBaseline = 'alphabetic'; gl.shadowColor = 'hsla(' + hue + ',100%,62%,.85)'; gl.shadowBlur = fsz * 0.18; gl.shadowOffsetX = cw * 2; gl.fillStyle = '#000'; gl.fillText(chr, x - cw * 2, base); gl.restore();
+        bx0 = Math.min(bx0, bx); by0 = Math.min(by0, by); bx1 = Math.max(bx1, bx + bwid); by1 = Math.max(by1, by + bhei);
+        x += adv; n++;
+      }
+    });
+    if (canScreen) { lc.globalCompositeOperation = 'screen'; lc.globalAlpha = 0.15; lc.drawImage(EN.LC, 0, 0); lc.globalAlpha = 1; lc.globalCompositeOperation = 'source-over'; }
+    EN.wordBox = [bx0, by0, bx1 - bx0, by1 - by0];
+    return true;
+  }
+  function endHouse(o, dt) {
+    /* the house lights never come up faster than in two and a half seconds, however fast the scroll */
+    var target = smooth(seg(o, 1.7, 2.6));
+    EN.house += clamp(target - EN.house, -dt / 2.5, dt / 2.5);
+    if (Math.abs(EN.house - target) < 0.0005) EN.house = target;
+    return EN.house;
+  }
+  function endFrame(T, o, dt) {
+    var house = EN.house;
+    var li = smooth(seg(o, 0.05, 0.55)), op = inOutSine(seg(o, 1.15, 1.75)), close = inOutCubic(seg(o, 2.45, 3.25));
+    if (T.finKick) { var kv = li * (1 - op); if (Math.abs(kv - T.lastKick) > 0.004 || (kv === 0 && T.lastKick !== 0)) { T.lastKick = kv; T.finKick.style.opacity = kv.toFixed(3); } }
+    if (li <= 0.001) return;
+    if (!EN.LC && !finaleLetters()) return;
+    if (house > 0.001) {
+      ctx.globalCompositeOperation = 'lighter';
+      var cg = ctx.createRadialGradient(cw / 2, -SH * 0.2, 0, cw / 2, -SH * 0.2, SH * 1.25);
+      cg.addColorStop(0, 'rgba(255,200,140,' + (0.5 * house).toFixed(3) + ')'); cg.addColorStop(0.55, 'rgba(255,170,100,' + (0.14 * house).toFixed(3) + ')'); cg.addColorStop(1, 'rgba(255,160,90,0)');
+      ctx.fillStyle = cg; ctx.fillRect(0, 0, cw, SH);
+      ctx.globalCompositeOperation = 'source-over';
+    }
+    /* the word in photo letters, with a gentle neon glow that follows the energy slowly (no jump on the kick) */
+    EN.glow = damp(EN.glow, 0.34 + 0.14 * S.energy, 1.5, dt);
+    var wa = li * (1 - op);
+    /* the word is drawn after the rig (see frame), so the haze never cuts a box around it and no light falls on its photos */
+    if (wa > 0.002) EN.post = { a: wa, y: curY };
+    var i = ACTS[ACTS.length - 1].b - 1, im = IM[i] && IM[i].ok ? IM[i].im : null;
+    if (op <= 0.001 || !im) return;
+    var iw = im.naturalWidth, ih = im.naturalHeight, s = Math.max(cw / iw, SH / ih), cover = [(cw - iw * s) / 2, (SH - ih * s) * 0.4, iw * s, ih * s];
+    var mx = EN.mx; mx.setTransform(1, 0, 0, 1, 0, 0); mx.globalCompositeOperation = 'source-over'; mx.globalAlpha = 1; mx.clearRect(0, 0, cw, SH);
+    /* the word opens from the middle onto the last photo of the night; later the frame closes into LIGHTS ON.
+       The letters of LIGHTS ON only show as the circle closes, so no stray letter is left outside it */
+    var endR = Math.hypot(cw, SH) * 0.62, R = close > 0 ? lerp(endR, 0, close) : op * endR;
+    if (close > 0) { mx.globalAlpha = close; mx.drawImage(EN.TYPE, 0, 0); mx.globalAlpha = 1; }
+    if (R > 1) {
+      var feather = Math.max(18 * scale, R * 0.2), g = mx.createRadialGradient(cw / 2, SH * 0.45, Math.max(0, R - feather), cw / 2, SH * 0.45, R + feather * 0.3);
+      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+      mx.fillStyle = g; mx.fillRect(0, 0, cw, SH);
+    }
+    var ox = offx; ox.setTransform(1, 0, 0, 1, 0, 0); ox.globalCompositeOperation = 'source-over'; ox.globalAlpha = 1; ox.clearRect(0, 0, cw, SH);
+    var z = lerp(1.06, 1, smooth(seg(o, 1.15, 2.4)));
+    ox.drawImage(im, cw / 2 - cover[2] * z / 2, SH * 0.45 - (SH * 0.45 - cover[1]) * z, cover[2] * z, cover[3] * z);
+    if (house > 0.01 && canScreen) { ox.globalCompositeOperation = 'soft-light'; ox.fillStyle = 'rgba(255,190,120,' + (0.35 * house).toFixed(3) + ')'; ox.fillRect(0, 0, cw, SH); }
+    ox.globalCompositeOperation = 'destination-in'; ox.drawImage(EN.MASK, 0, 0); ox.globalCompositeOperation = 'source-over';
+    ctx.drawImage(off, 0, 0);
+    if (op < 0.999 && close <= 0) { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(236,206,130,' + (Math.sin(Math.PI * op) * 0.45).toFixed(3) + ')'; ctx.lineWidth = 1.5 * scale; ctx.beginPath(); ctx.arc(cw / 2, SH * 0.45, Math.max(1, R - 12 * scale), 0, Math.PI * 2); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; }
+    if (close > 0.02) {
+      EN.gx.clearRect(0, 0, EN.G.width, EN.G.height);
+      EN.gx.globalCompositeOperation = 'source-over'; EN.gx.drawImage(EN.TYPE, 0, 0, EN.G.width, EN.G.height);
+      EN.gx.globalCompositeOperation = 'source-in'; EN.gx.drawImage(im, cover[0] / 12, cover[1] / 12, cover[2] / 12, cover[3] / 12);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.28 * close; ctx.drawImage(EN.G, 0, 0, cw, SH);
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
+    EXCL.push([0, curY, cw, SH]);
+  }
+
+  /* ======================= the rig: six moving heads in the top corners; their light stays at the edges ======================= */
+  var HEADS = [0.015, 0.055, 0.095, 0.905, 0.945, 0.985].map(function (x, i) { return { x: x, i: i, s: i % 3, side: i < 3 ? 1 : -1 }; });
+  var PATS = ['fan', 'cross', 'wave', 'tunnel', 'build', 'drop', 'break'];
+  var PW = {}; PATS.forEach(function (k) { PW[k] = { x: k === 'fan' ? 1 : 0, v: 0 }; });
+  var buildPh = 0;
+  /* offset from straight down; positive leans inwards. Heads in the corners, so a beam stays in the side margin and the top band */
+  function patOffset(name, h) {
+    var s = h.s, i = h.i;
+    switch (name) {
+      case 'fan': return 0.1 + 0.09 * s + 0.07 * Math.sin(2 * Math.PI * (S.bar / 2) + i * 0.9);
+      case 'cross': return 0.06 + 0.24 * (0.5 + 0.5 * Math.sin(Math.PI * S.beat / 2 + s * 0.8));
+      case 'wave': return 0.16 + 0.14 * Math.sin(2 * Math.PI * (S.barPh + i / 6));
+      case 'tunnel': return 0.04 + 0.03 * Math.sin(2 * Math.PI * S.beatPh + i);
+      case 'build': return lerp(0.3, 0.02, S.build) + (0.04 + 0.04 * (1 - S.build)) * Math.sin(buildPh + i * 0.7);
+      case 'drop': return 0.5 + 0.22 * Math.sin(Math.PI * S.beat + s);
+      case 'break': return 0.1 + 0.07 * Math.sin(2 * Math.PI * S.bar / 4 + i * 0.6);
+    }
+    return 0;
+  }
+  /* the rig's light is drawn to its own layer: beams are kept to the margins by a feathered mask, and every photo is erased
+     out of the layer with a soft edge, so light fades out before a photo and never draws a box or a hard line */
+  var RL = null, rl = null, EM = null, EMH = null;
+  function bandMask(sideW, topH) {
+    var c = mk(cw, chh), x = c.getContext('2d'), top = (desk ? LB : 0) * scale, g;
+    x.globalCompositeOperation = 'lighter';
+    if (topH > 0) { var tb = chh * topH; g = x.createLinearGradient(0, top, 0, top + tb); g.addColorStop(0, '#fff'); g.addColorStop(0.45, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, top, cw, tb); }
+    if (sideW > 0) {
+      var gw = cw * sideW;
+      g = x.createLinearGradient(0, 0, gw, 0); g.addColorStop(0, '#fff'); g.addColorStop(0.45, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, top, gw, chh - 2 * top);
+      g = x.createLinearGradient(cw, 0, cw - gw, 0); g.addColorStop(0, '#fff'); g.addColorStop(0.45, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(cw - gw, top, gw, chh - 2 * top);
+    }
+    /* a soft fade where the bars of the letterbox are */
+    if (top > 0) { x.globalCompositeOperation = 'destination-out'; x.fillStyle = '#000'; x.fillRect(0, 0, cw, top); x.fillRect(0, chh - top, cw, top); }
+    return c;
+  }
+  function rigMeasure() {
+    RL = mk(cw, chh); rl = RL.getContext('2d');
+    EM = bandMask(desk ? 0.19 : 0, desk ? 0.14 : 0.15);
+    EMH = bandMask(desk ? 0.075 : 0, desk ? 0.1 : 0.12);
+  }
+  function eraseSoft(c, rects) {
+    var far = cw * 4, blurPx = 32 * scale;
+    c.save(); c.globalCompositeOperation = 'destination-out'; c.shadowColor = '#000'; c.shadowBlur = blurPx; c.shadowOffsetX = far; c.fillStyle = '#000';
+    for (var i = 0; i < rects.length; i++) { var r = rects[i]; c.fillRect(r[0] - far, r[1], r[2], r[3]); }
+    c.restore();
+  }
+  function rigFrame(dt, house, heroOn) {
+    if (!RL || RL.width !== cw || RL.height !== chh) rigMeasure();
+    var want = 'fan';
+    if (S.on > 0.5) {
+      if (S.sec === 'build') want = 'build';
+      else if (S.sec === 'drop') want = 'drop';
+      else if (S.sec === 'break' || S.sec === 'outro') want = 'break';
+      else if (S.sec === 'intro') want = 'fan';
+      else want = ['cross', 'wave', 'fan', 'tunnel'][Math.max(0, S.phrase) % 4];
+    }
+    var bps = S.bpm / 60;
+    buildPh += dt * 2 * Math.PI * bps * lerp(0.25, 1, S.build) * (S.sec === 'build' ? 1 : 0.25);
+    var tot = 0; PATS.forEach(function (k) { spring(PW[k], k === want ? 1 : 0, want === 'drop' ? 7 : 4.5, dt); tot += Math.max(0, PW[k].x); });
+    var E = S.energy, fade = 1 - house, L = Math.hypot(cw, chh) * 0.9, c = rl;
+    /* on the floor the beams step back: the floor is the light there */
+    var beamF = fade * (1 - FL.vis);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, cw, chh);
+    if (beamF > 0.002) {
+      c.globalCompositeOperation = 'lighter';
+      var spread = lerp(0.022, 0.01, S.build) + 0.01 * S.drop;
+      for (var i = 0; i < HEADS.length; i++) {
+        var h = HEADS[i], ox = cw * h.x, oy = (desk ? LB : 0) * scale - 6 * scale;
+        var o = 0; PATS.forEach(function (k) { if (PW[k].x > 0.001) o += PW[k].x * patOffset(k, h); }); o /= tot || 1;
+        var ang = Math.PI / 2 - o * h.side;
+        if (house > 0) ang = lerp(ang, Math.PI / 2, house);
+        var hue = i % 2 ? S.hueB : S.hueA;
+        var al = (0.04 + 0.14 * E + 0.05 * S.beatE * S.on * E + 0.07 * S.build + 0.09 * S.drop) * beamF;
+        drawBeam(c, ox, oy, ang, L, spread, hue, al);
+        var lg = (0.08 + 0.22 * S.hat * S.on * E) * beamF, lr = 10 * scale, gg = c.createRadialGradient(ox, oy, 0, ox, oy, lr * 2);
+        gg.addColorStop(0, hsla(hue, 100, 85, lg)); gg.addColorStop(1, hsla(hue, 100, 60, 0));
+        c.fillStyle = gg; c.fillRect(ox - lr * 2, oy - lr * 2, lr * 4, lr * 4);
+      }
+      c.globalCompositeOperation = 'destination-in'; c.drawImage(heroOn ? EMH : EM, 0, 0);
+    }
+    c.globalCompositeOperation = 'lighter';
+    /* haze: two slow clouds, a little thicker in a build */
+    var hz = (0.012 + 0.03 * E + 0.035 * S.build + 0.02 * S.drop) * fade * (heroOn ? 0.5 : 1);
+    for (var z = 0; z < 2; z++) {
+      var tt = S.t * 0.05 + z * 2.1, hx = cw * (0.5 + 0.38 * Math.sin(tt * 0.9 + z)), hy = chh * (0.4 + 0.2 * Math.cos(tt * 0.7 + z * 1.7)), hr = Math.max(cw, chh) * 0.55;
+      var hg = c.createRadialGradient(hx, hy, 0, hx, hy, hr), hh = z ? S.hueB : S.hueA;
+      hg.addColorStop(0, hsla(hh, 85, 55, hz)); hg.addColorStop(1, hsla(hh, 85, 50, 0));
+      c.fillStyle = hg; c.fillRect(0, 0, cw, chh);
+    }
+    /* the drop: a slow bloom from the top edge (it gathers for a quarter second, lands on the downbeat, lets go over bars) */
+    if (S.drop > 0.01 && fade > 0) {
+      var dg = c.createRadialGradient(cw / 2, -chh * 0.1, 0, cw / 2, -chh * 0.1, Math.max(cw, chh) * 0.8);
+      dg.addColorStop(0, hsla(S.hueA, 70, 72, 0.09 * S.drop * fade)); dg.addColorStop(0.5, hsla(S.hueB, 85, 60, 0.03 * S.drop * fade)); dg.addColorStop(1, hsla(S.hueB, 85, 50, 0));
+      c.fillStyle = dg; c.fillRect(0, 0, cw, chh);
+    }
+    /* the floor of the room glows faintly with the low end */
+    var fgA = (0.03 + 0.08 * S.low * E * S.on) * fade;
+    var fg = c.createLinearGradient(0, chh, 0, chh * 0.72); fg.addColorStop(0, hsla(S.hueB, 85, 45, fgA)); fg.addColorStop(1, hsla(S.hueB, 85, 45, 0));
+    c.fillStyle = fg; c.fillRect(0, chh * 0.72, cw, chh * 0.28);
+    if (EXCL.length) eraseSoft(c, EXCL);
+    c.globalCompositeOperation = 'source-over';
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(RL, 0, 0); ctx.restore();
+    ctx.globalCompositeOperation = 'lighter';
+    /* the visitor's own light in the film: a soft glow where the finger or the mouse is (the only light allowed on a photo) */
+    if (HL.power > 0.01 && FL.vis < 0.5) {
+      var px = HL.x * scale, py = HL.y * scale, R = Math.min(vw, vh) * 0.24 * scale;
+      var hgl = ctx.createRadialGradient(px, py, 0, px, py, R);
+      hgl.addColorStop(0, 'rgba(255,240,225,' + (0.12 * HL.power).toFixed(3) + ')'); hgl.addColorStop(0.55, hsla(S.hueA, 80, 65, 0.05 * HL.power)); hgl.addColorStop(1, hsla(S.hueA, 80, 60, 0));
+      ctx.fillStyle = hgl; ctx.fillRect(px - R, py - R, R * 2, R * 2);
+    }
+    /* taps: a soft ring and a glow at the spot, landing on the next 8th note; no beams across the photos */
+    var mt = S.on > 0.5 ? S.t : performance.now() / 1000, tnow = performance.now() / 1000;
+    for (var f = flares.length - 1; f >= 0; f--) {
+      var fl = flares[f], d = (fl.music ? mt : tnow) - fl.at;
+      if (d > 2.5 || (fl.music && S.on < 0.5)) { flares.splice(f, 1); continue; }
+      if (d < -0.05) continue;
+      var e = d < 0 ? smooth(1 + d / 0.05) : Math.exp(-d / 0.6), rr = (24 + 150 * outCubic(clamp(d / 1.2))) * scale;
+      var cg2 = ctx.createRadialGradient(fl.x * scale, fl.y * scale, 0, fl.x * scale, fl.y * scale, rr * 1.2);
+      cg2.addColorStop(0, hsla(fl.h, 90, 78, 0.22 * e)); cg2.addColorStop(1, hsla(fl.h, 90, 60, 0));
+      ctx.fillStyle = cg2; ctx.fillRect(fl.x * scale - rr * 1.2, fl.y * scale - rr * 1.2, rr * 2.4, rr * 2.4);
+      ctx.strokeStyle = hsla(fl.h, 100, 75, 0.45 * e); ctx.lineWidth = 1.5 * scale;
+      ctx.beginPath(); ctx.arc(fl.x * scale, fl.y * scale, rr * 0.9, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  function drawBeam(c, ox, oy, ang, L, spread, hue, al) {
+    if (al < 0.003) return;
+    var ex = ox + Math.cos(ang) * L, ey = oy + Math.sin(ang) * L, nx = -Math.sin(ang), ny = Math.cos(ang), w = L * spread;
+    var g = c.createLinearGradient(ox, oy, ex, ey);
+    g.addColorStop(0, hsla(hue, 100, 66, al * 0.4)); g.addColorStop(0.45, hsla(hue, 100, 60, al * 0.14)); g.addColorStop(1, hsla(hue, 100, 55, 0));
+    c.fillStyle = g; c.beginPath(); c.moveTo(ox, oy); c.lineTo(ex + nx * w, ey + ny * w); c.lineTo(ex - nx * w, ey - ny * w); c.closePath(); c.fill();
+    var g2 = c.createLinearGradient(ox, oy, ex, ey);
+    g2.addColorStop(0, hsla(hue, 100, 72, al)); g2.addColorStop(0.6, hsla(hue, 100, 64, al * 0.3)); g2.addColorStop(1, hsla(hue, 100, 60, 0));
+    c.strokeStyle = g2; c.lineWidth = Math.max(1, 1.2 * scale); c.beginPath(); c.moveTo(ox, oy); c.lineTo(ex, ey); c.stroke();
+  }
+
+  /* ======================= DOM, written only when values change ======================= */
+  var clockEl = $('clock'), dots = [].slice.call($('dots').children), lineEl = $('night-line'), pulse = $('music-pulse');
+  var lastClock = '', lastDots = [-1, -1, -1, -1], lastLine = -1, lastPulse = -1, flags = {};
+  function flag(cls, on) { if (flags[cls] === on) return; flags[cls] = on; document.body.classList.toggle(cls, on); }
+  function op(node, v, last) { if (Math.abs(v - last) < 0.004 && !(v === 0 && last !== 0) && !(v === 1 && last !== 1)) return last; node.style.opacity = v.toFixed(3); return v; }
+  var lastCopy = -1;
+
+  /* ======================= the frame ======================= */
+  var lastT = 0, fpsA = 60, dbg = null, dbgLog = [], heroCapD = 0;
+  if (DEBUG) { dbg = el('div'); dbg.id = 'dbg'; document.body.appendChild(dbg); window.__raveLog = dbgLog; }
   function frame(now) {
     requestAnimationFrame(frame);
-    var t = now / 1000, dt = Math.min(.05, last ? t - last : .016); last = t;
-    var b = bass();
-    if (b == null) b = audio.paused ? .12 : .3 + .12 * Math.sin(t * 2.2);
-    /* rises fast, falls slowly: a pulse, never a flash */
-    var k = b > level ? 1 - Math.exp(-14 * dt) : 1 - Math.exp(-3 * dt);
-    level += (b - level) * k;
-    var L = calm ? .2 : level;
-    document.documentElement.style.setProperty('--beat', calm ? '0' : L.toFixed(3));
-
-    cx.setTransform(D, 0, 0, D, 0, 0); cx.clearRect(0, 0, W, H);
-    var len = Math.hypot(W, H) * 1.2;
-
-    /* haze */
-    HAZE.forEach(function (z, i) {
-      var x = W * (.5 + .35 * Math.sin(t * z.s * 6 + z.p)), y = H * (.35 + .25 * Math.cos(t * z.s * 5 + z.p));
-      var r = Math.max(W, H) * .55, g = cx.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, 'hsla(' + z.h + ',90%,55%,' + (.05 + .16 * L) + ')'); g.addColorStop(1, 'hsla(' + z.h + ',90%,55%,0)');
-      cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    var dt = clamp((now - (lastT || now - 16)) / 1000, 0.001, 0.05); lastT = now;
+    fpsA = damp(fpsA, 1 / dt, 2, dt);
+    MUS.update(now, dt);
+    if (!cw) return;
+    handStep(dt);
+    var sY = scrollY;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.clearRect(0, 0, cw, chh);
+    EXCL.length = 0; EN.post = null;
+    var dom = null, domCover = 0, house = 0, pinned = false, lastVisible = null, floorSeen = false;
+    for (var i = 0; i < tracks.length; i++) {
+      var T = tracks[i];
+      var y = Math.min(Math.max(T.top - sY, 0), T.top + T.h - vh - sY);
+      if (y >= chh / scale || y + vh <= 0) {
+        if (T.p >= 0) T.p = -1;
+        var cs = T === hero ? [heroCap] : T.caps; if (cs) for (var cq = 0; cq < cs.length; cq++) if (cs[cq] && cs[cq].on) capStep(cs[cq], false);
+        continue;
+      }
+      var raw = clamp((sY - T.top) / T.travel);
+      T.p = T.p < 0 ? raw : damp(T.p, raw, 7, dt); if (Math.abs(T.p - raw) < 0.00005) T.p = raw;
+      var Y = Math.round(y * scale); curY = Y;
+      ctx.save(); ctx.translate(0, Y); ctx.beginPath(); ctx.rect(0, 0, cw, SH); ctx.clip();
+      if (T === hero) {
+        heroFrame(Y, T.p, dt);
+        if (heroCap) {
+          var hShow = T.p > 0.45 && T.p < 0.74;
+          capStep(heroCap, hShow, null, 'h');
+          /* while the caption shows, the bottom of the photo goes darker so the words always stand on dark */
+          heroCapD = damp(heroCapD, hShow ? 1 : 0, 3, dt);
+          if (heroCapD > 0.004) { var dg = ctx.createLinearGradient(0, SH * 0.56, 0, SH); dg.addColorStop(0, 'rgba(5,4,7,0)'); dg.addColorStop(0.4, 'rgba(5,4,7,' + (0.62 * heroCapD).toFixed(3) + ')'); dg.addColorStop(1, 'rgba(5,4,7,' + (0.9 * heroCapD).toFixed(3) + ')'); ctx.fillStyle = dg; ctx.fillRect(0, SH * 0.56, cw, SH * 0.44); }
+        }
+      } else actFrame(T, Y, T.p, dt);
+      ctx.restore();
+      if (T.A && T.A.wall) floorSeen = true;
+      var cover = Math.min(vh, y + vh) - Math.max(0, y);
+      if (cover > domCover) { domCover = cover; dom = T; }
+      if (T.house) house = Math.max(house, T.house * clamp(cover / vh));
+      if (T !== hero && Math.abs(y) < 1) pinned = true;
+      lastVisible = { T: T, Y: Y };
+    }
+    if (!floorSeen) FL.vis = 0;
+    if (lastVisible && lastVisible.Y + SH < chh) { ctx.fillStyle = lastVisible.T.A && lastVisible.T.A.end ? mixHex([5, 4, 7], [36, 24, 15], EN.house) : '#050407'; ctx.fillRect(0, lastVisible.Y + SH, cw, chh - lastVisible.Y - SH); }
+    var endT = acts[acts.length - 1];
+    if (sY > endT.top) house = Math.max(house, EN.house);
+    /* the ride scene takes the house light back to night, so the top bar follows it */
+    var barHouse = RIDE && RIDE.night ? house * (1 - RIDE.night) : house;
+    if (lastVisible) rigFrame(dt, house, dom === hero);
+    if (EN.post) { var ep = EN.post; EN.post = null; ctx.save(); ctx.translate(0, ep.y); ctx.beginPath(); ctx.rect(0, 0, cw, SH); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ep.a * EN.glow; ctx.drawImage(EN.GL, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = ep.a; ctx.drawImage(EN.LC, 0, 0); ctx.restore(); }
+    /* DOM */
+    flag('in-film', pinned && dom !== hero && house < 0.5);
+    flag('house', barHouse > 0.5);
+    acts.forEach(function (T) {
+      if (T.p < 0) return;
+      var u = T.p * T.U;
+      var inNow = T.top - sY < vh * 0.55;
+      if (inNow !== T.inFlag) { T.inFlag = inNow; T.stage.classList.toggle('is-in', inNow); }
+      var ho = 1 - smooth(seg(u, 0.5, 0.82));
+      if (ho !== T.lastHead) { T.lastHead = op(T.head, ho, T.lastHead); T.head.style.transform = 'translateY(calc(-50% + ' + (-(1 - ho) * 36).toFixed(1) + 'px))'; }
+      if (T.note) { var w = u - (0.75 + T.N - 0.25); T.lastNote = op(T.note, smooth(seg(w, 0.55, 0.9)) * (1 - smooth(seg(w, 1.9, 2.2))), T.lastNote); }
+      if (T.endCopy) { var o = u - (0.75 + T.N); T.lastEnd = op(T.endCopy, smooth(seg(o, 3.15, 3.5)) * smooth(EN.house), T.lastEnd); }
     });
-
-    /* lasers: slow sweeps from the ceiling, brighter with the bass */
-    cx.lineCap = 'round';
-    BEAMS.forEach(function (bm, i) {
-      var ang = Math.PI / 2 + bm.a + (calm ? 0 : .42 * Math.sin(t * bm.w + bm.p));
-      var ox = W * bm.x, oy = -8, ex = ox + Math.cos(ang) * len, ey = oy + Math.sin(ang) * len;
-      var hue = (bm.h + 25 * Math.sin(t * .05 + i)) | 0, al = .22 + .6 * L;
-      var g = cx.createLinearGradient(ox, oy, ex, ey);
-      g.addColorStop(0, 'hsla(' + hue + ',100%,70%,' + al + ')'); g.addColorStop(.7, 'hsla(' + hue + ',100%,60%,' + al * .35 + ')'); g.addColorStop(1, 'hsla(' + hue + ',100%,60%,0)');
-      cx.strokeStyle = g;
-      cx.lineWidth = 12; cx.globalAlpha = .22; cx.beginPath(); cx.moveTo(ox, oy); cx.lineTo(ex, ey); cx.stroke();
-      cx.lineWidth = 2; cx.globalAlpha = 1; cx.beginPath(); cx.moveTo(ox, oy); cx.lineTo(ex, ey); cx.stroke();
-    });
-    cx.globalAlpha = 1;
-
-    /* floor glow */
-    var fg = cx.createLinearGradient(0, H, 0, H * .62);
-    fg.addColorStop(0, 'rgba(196,40,120,' + (.12 + .35 * L) + ')'); fg.addColorStop(1, 'rgba(196,40,120,0)');
-    cx.fillStyle = fg; cx.fillRect(0, H * .62, W, H * .38);
+    var hcO = 1 - smooth(seg(hero.p < 0 ? 1 : hero.p, 0.05, 0.26));
+    if (Math.abs(hcO - lastCopy) > 0.003 || (hcO === 0 && lastCopy !== 0)) { lastCopy = hcO; heroCopy.style.opacity = hcO.toFixed(3); heroCopy.style.transform = 'translate3d(0,' + (-(1 - hcO) * 40).toFixed(1) + 'px,0)'; }
+    if (dom && dom !== hero && dom.clockI != null) { var ck = P[dom.clockI][3]; if (ck !== lastClock) { lastClock = ck; clockEl.textContent = ck; if (clockEl.animate) clockEl.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' }); } }
+    if (document.body.classList.contains('in-film')) {
+      var m = MUS.maps[S.track], bi = Math.floor(((S.beat - (m ? m.down : 0)) % 4 + 4) % 4);
+      for (var di = 0; di < 4; di++) {
+        var v = S.on > 0.5 && di === bi ? 0.18 + 0.62 * S.beatE : 0.18;
+        if (Math.abs(v - lastDots[di]) > 0.01) { lastDots[di] = v; dots[di].style.opacity = v.toFixed(2); }
+      }
+      var lp = clamp((sY - filmTop) / (filmEnd - filmTop)); if (Math.abs(lp - lastLine) > 0.0005) { lastLine = lp; lineEl.style.transform = 'scaleX(' + lp.toFixed(4) + ')'; }
+    }
+    /* the ring around the music button breathes on the beat: soft rise, gentle range */
+    var pv = S.on * (0.15 + 0.35 * S.beatE);
+    if (Math.abs(pv - lastPulse) > 0.01) { lastPulse = pv; pulse.style.opacity = pv.toFixed(2); }
+    if (DEBUG) {
+      dbgLog.push([now, MUS.audio.currentTime, S.t, S.beat, S.kick, S.snare, S.beatE, S.drop]); if (dbgLog.length > 4000) dbgLog.shift();
+      if ((now | 0) % 6 === 0) dbg.textContent = 'fps ' + fpsA.toFixed(0) + '  scale ' + scale.toFixed(2) + '\nsong ' + (S.track + 1) + ' t ' + S.t.toFixed(3) + ' ct ' + MUS.audio.currentTime.toFixed(3) + '\nlatency ' + (S.latency * 1000).toFixed(1) + ' ms\nbpm ' + S.bpm + ' beat ' + S.beat.toFixed(2) + '\nbar ' + S.bar.toFixed(2) + ' palette ' + S.phrase + '\nsection ' + S.sec + ' ' + (S.secP * 100 | 0) + '%\nbuild ' + S.build.toFixed(2) + ' drop ' + S.drop.toFixed(2) + (S.nextDrop > 0 ? ' next ' + S.nextDrop.toFixed(2) : '') + '\nkick ' + S.kick.toFixed(2) + ' snare ' + S.snare.toFixed(2) + ' hat ' + S.hat.toFixed(2) + '\nenergy ' + S.energy.toFixed(2) + ' low ' + S.low.toFixed(2) + '\nhue ' + (S.hueA | 0) + '/' + (S.hueB | 0) + ' house ' + house.toFixed(2);
+    }
   }
+  var lw = innerWidth, lh = innerHeight, rt = 0;
+  addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { if (innerWidth !== lw || Math.abs(innerHeight - lh) > 160) { lw = innerWidth; lh = innerHeight; measure(); } }, 140); }, { passive: true });
+  addEventListener('load', measure);
+  measure();
   requestAnimationFrame(frame);
+  if (DEBUG) window.__rave = { S: S, MUS: MUS, measure: measure, tapAt: tapAt, tracks: tracks, EN: EN, FL: FL, H: H, HL: HL, get fps() { return fpsA; } };
+})();
 })();
 
 /* ── MUSIC (same as the Thanks page) ── */
@@ -286,7 +1483,7 @@ h1 { text-shadow: 0 0 calc(var(--beat) * 40px) rgba(var(--magenta), .5); }
     playing = true; reflectOn(); fadeIn(); window.raveAudioOn && window.raveAudioOn();
   }).catch(function () {
     document.body.classList.add('waiting');
-    var events = ['click', 'keydown', 'touchstart'];
+    var events = ['click', 'keydown', 'touchend'];
     function onInteract(e) {
       if (e && e.target && e.target.closest && e.target.closest('#music-btn')) return;
       startMusic();
