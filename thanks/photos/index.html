@@ -677,10 +677,28 @@ body[data-view="wall"] .hour-h { padding-top: 8px; } body[data-view="wall"] .hou
 .lb-sel[hidden] { display: none; }
 .lb-sel.on { background: #8B1A12; color: #fff; box-shadow: inset 0 0 0 1px #B23A2A, 0 8px 26px rgb(0 0 0 / .3); }
 /* Play the Day: one hairline segment per chapter at the bottom, the current one filling */
-.lb-bar { position: absolute; left: 18px; right: 18px; bottom: calc(10px + env(safe-area-inset-bottom)); height: 1px; z-index: 3; display: flex; gap: 6px; opacity: 0; pointer-events: none; transition: opacity .6s; }
-.lb.playing .lb-bar { opacity: 1; }
-.lb-bar i { flex: var(--n, 1) 1 0; min-width: 6px; position: relative; overflow: hidden; background: rgb(232 192 96 / .22); }
-.lb-bar i::after { content: ''; position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--f, 0)); background: linear-gradient(90deg, #A07830, #F8DF90); transition: transform var(--ft, 0ms) linear; }
+.lb-bar { position: absolute; left: 18px; right: 18px; bottom: calc(2px + env(safe-area-inset-bottom)); height: 18px; z-index: 4; display: flex; gap: 6px; opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; }
+.lb.show .lb-bar { opacity: 1; visibility: visible; transition: opacity .6s, visibility 0s; }
+.lb-bar button { flex: var(--n, 1) 1 0; min-width: 6px; height: 18px; position: relative; padding: 0; border: 0; background: none; cursor: pointer; }
+.lb-bar button::before, .lb-bar button::after { content: ''; position: absolute; left: 0; right: 0; top: 8px; height: 1px; transform-origin: left; transition: transform .2s var(--up-out, cubic-bezier(.16,1,.3,1)), height .2s, top .2s; }
+.lb-bar button::before { background: rgb(232 192 96 / .22); }
+.lb-bar button::after { transform: scaleX(var(--f, 0)); background: linear-gradient(90deg, #A07830, #F8DF90); transition: transform var(--ft, 0ms) linear, height .2s, top .2s; }
+.lb-bar button:hover::before, .lb-bar button:hover::after, .lb-bar button:focus-visible::before, .lb-bar button:focus-visible::after { height: 3px; top: 7px; }
+.lb-bar button:focus-visible { outline: 1px solid #E8C060; outline-offset: 2px; }
+/* Play the Day: the mute control and the calm glass play button of the pause state */
+.lb-mute { top: 14px; right: 66px; width: 44px; display: none; }
+.lb.show .lb-mute { display: inline-flex; } .lb.show .lb-play { right: 118px; } .lb.show .lb-dl { right: 170px; }
+.lb-mute .i-off, .lb-mute[aria-pressed="true"] .i-on { display: none; } .lb-mute[aria-pressed="true"] .i-off { display: inline; }
+.lb-resume { top: 50%; left: 50%; translate: -50% -50%; width: 76px; height: 76px; z-index: 4; opacity: 0; visibility: hidden; transform: scale(.9); transition: opacity .4s, transform .5s var(--up-out, cubic-bezier(.16,1,.3,1)), visibility 0s .4s; }
+.lb-resume svg { width: 28px; height: 28px; margin-left: 4px; }
+.lb.show:not(.playing) .lb-resume { opacity: 1; visibility: visible; transform: none; transition: opacity .4s, transform .5s var(--up-out, cubic-bezier(.16,1,.3,1)), visibility 0s; }
+.lb.show.idle:not(.playing) .lb-resume { opacity: .0; }
+/* a closer line from the story, over its photo */
+.lb-line { position: absolute; left: 50%; bottom: calc(120px + env(safe-area-inset-bottom)); translate: -50% 0; z-index: 3; width: min(86vw, 720px); text-align: center; pointer-events: none;
+  font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: clamp(24px, 3.4vw, 38px); line-height: 1.25; color: #FFF4DC; text-shadow: 0 2px 22px rgb(0 0 0 / .7), 0 0 2px rgb(0 0 0 / .5); text-wrap: balance; }
+.lb-line .w { display: inline-block; opacity: 0; transform: translateY(.6em); filter: blur(3px); }
+.lb-line.on .w { opacity: 1; transform: none; filter: none; transition: opacity .9s var(--up-out, cubic-bezier(.16,1,.3,1)) calc(600ms + var(--k, 0) * 80ms), transform .9s var(--up-out, cubic-bezier(.16,1,.3,1)) calc(600ms + var(--k, 0) * 80ms), filter .9s var(--up-out, cubic-bezier(.16,1,.3,1)) calc(600ms + var(--k, 0) * 80ms); }
+.lb-line.on ~ .lb-cap { opacity: 0; }
 /* counter: tabular figures in a glass pill, a hairline under it filled to the place in the list */
 .lb-top { position: absolute; top: 14px; left: 14px; z-index: 3; height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 18px; border-radius: 999px; pointer-events: none;
   font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .2em; color: #E8C060; font-variant-numeric: tabular-nums lining-nums;
@@ -714,23 +732,30 @@ body[data-view="wall"] .hour-h { padding-top: 8px; } body[data-view="wall"] .hou
 .lb-amb { position: absolute; inset: 0; overflow: hidden; pointer-events: none; opacity: var(--lb-a, 1); }
 .lb-amb img { position: absolute; inset: -10%; width: 120%; height: 120%; object-fit: cover; filter: blur(60px) saturate(1.4) brightness(.6); opacity: 0; transition: opacity .6s ease; }
 .lb-amb img.on { opacity: .45; }
-/* Play the Day: crossfade with a slow push, chapter title cards */
-.lb.playing .lb-ph:not(.zoom) img { animation: up-push var(--push, 5900ms) linear both; }
-.lb.playing .lb-ph.alt img { animation-name: up-push2; }
-@keyframes up-push { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.05) translate(-.8%, -.5%); } }
-@keyframes up-push2 { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.05) translate(.8%, .5%); } }
-.lb-card { position: absolute; inset: 0; z-index: 2; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 0 8vw; text-align: center; pointer-events: none;
-  background: #070706; opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility 0s .9s; }
-.lb-card::before { content: ''; position: absolute; inset: 0; background: var(--up-grain, none) repeat; opacity: .06; mix-blend-mode: overlay; }
-.lb-card.on { opacity: 1; visibility: visible; transition: opacity .5s ease, visibility 0s; }
-.lb-card span, .lb-card b { display: block; position: relative; opacity: 0; transform: translateY(.6em); filter: blur(4px); transition: opacity .9s var(--up-out, cubic-bezier(.16,1,.3,1)), transform .9s var(--up-out, cubic-bezier(.16,1,.3,1)), filter .9s var(--up-out, cubic-bezier(.16,1,.3,1)); }
-.lb-card span { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .42em; color: #E8C060; }
-.lb-card b { font-family: 'Cinzel', serif; font-weight: 600; font-size: clamp(26px, 5vw, 56px); letter-spacing: .1em; line-height: 1.15; color: #FFF4DC; text-wrap: balance; transition-delay: .14s; }
-:lang(vi) .lb-card span { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 12px; letter-spacing: .28em; }
-:lang(vi) .lb-card b { font-family: 'Cormorant Garamond', serif; font-weight: 700; letter-spacing: .067em; }
-.lb-card i { display: block; position: relative; width: 64px; height: 1px; background: linear-gradient(90deg, transparent, #D4A84A 18%, #F8DF90 50%, #D4A84A 82%, transparent); transform: scaleX(0); transition: transform .7s var(--up-out, cubic-bezier(.16,1,.3,1)) .3s; }
-.lb-card.on span, .lb-card.on b { opacity: 1; transform: none; filter: none; }
-.lb-card.on i { transform: scaleX(1); }
+/* Play the Day: each photo develops in like a print and drifts slowly toward its busiest part (--fx --fy, measured from the thumbnail) */
+.lb.show .lb-ph:not(.zoom) img { transform-origin: var(--fx, 50%) var(--fy, 42%); animation: up-kb var(--push, 6200ms) linear both; }
+.lb.show .lb-ph.alt:not(.zoom) img { animation-name: up-kb2; }
+.lb.show:not(.playing) .lb-ph img { animation-play-state: paused; }
+@keyframes up-kb { from { transform: scale(1); } to { transform: scale(1.075); } }
+@keyframes up-kb2 { from { transform: scale(1.075); } to { transform: scale(1.015); } }
+/* chapter title card, in the story's opener style: the chapter's first photo full bleed, label rising with a drawn hairline, the name word by word */
+.lb-card { position: absolute; inset: 0; z-index: 2; overflow: hidden; pointer-events: none; background: #070706; opacity: 0; visibility: hidden; transition: opacity .9s ease, visibility 0s .9s; }
+.lb-card.on { opacity: 1; visibility: visible; transition: opacity .6s ease, visibility 0s; }
+.lb-card > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; filter: brightness(.8); transform: scale(1.06); }
+.lb-card.on > img { animation: up-card-drift 6s linear both; }
+@keyframes up-card-drift { from { transform: scale(1.08) translateY(-1.5%); } to { transform: scale(1.03) translateY(1.5%); } }
+.lb-card::before { content: ''; position: absolute; inset: 35% 0 0 0; z-index: 1; background: linear-gradient(transparent, rgb(7 7 6 / .82)); }
+.lb-card::after { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--up-grain, none) repeat; opacity: .06; mix-blend-mode: overlay; }
+.lb-card .tt { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 0 6vw calc(64px + env(safe-area-inset-bottom)); text-align: left; }
+.lb-card .tt > span { display: block; font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .42em; color: #E8C060; margin-bottom: 12px; opacity: 0; transform: translateY(.6em); }
+.lb-card .tt > span::after { content: ''; display: block; width: 64px; height: 1px; margin-top: 11px; transform: scaleX(0); transform-origin: 0 50%; background: linear-gradient(90deg, #E8C060, rgba(232,192,96,0)); }
+.lb-card .tt > b { display: block; font-family: 'Cinzel', serif; font-weight: 600; font-size: clamp(26px, 5vw, 56px); letter-spacing: .1em; line-height: 1.15; color: #FFF4DC; text-wrap: balance; }
+.lb-card .tt .w { display: inline-block; opacity: 0; transform: translateY(.6em); }
+.lb-card.on .tt > span { opacity: 1; transform: none; transition: opacity .9s var(--up-out, cubic-bezier(.16,1,.3,1)) .25s, transform .9s var(--up-out, cubic-bezier(.16,1,.3,1)) .25s; }
+.lb-card.on .tt > span::after { transform: none; transition: transform .7s var(--up-out, cubic-bezier(.16,1,.3,1)) .38s; }
+.lb-card.on .tt .w { opacity: 1; transform: none; transition: opacity .9s var(--up-out, cubic-bezier(.16,1,.3,1)) calc(330ms + var(--k, 0) * 70ms), transform .9s var(--up-out, cubic-bezier(.16,1,.3,1)) calc(330ms + var(--k, 0) * 70ms); }
+:lang(vi) .lb-card .tt > span { font-family: 'Cormorant Garamond', serif; font-weight: 700; font-size: 12px; letter-spacing: .28em; }
+:lang(vi) .lb-card .tt > b { font-family: 'Cormorant Garamond', serif; font-weight: 700; letter-spacing: .067em; }
 @media (max-width: 640px) {
   .lb-prev, .lb-next { width: 40px; height: 40px; } .lb-prev { left: 8px; } .lb-next { right: 8px; }
   .lb-top { padding: 0 14px; font-size: 9px; } .lb-top .lb-q { display: none; } .lb-prog { left: 14px; right: 14px; }
@@ -742,8 +767,10 @@ body[data-view="wall"] .hour-h { padding-top: 8px; } body[data-view="wall"] .hou
   .lb-ph, .lb-ph img.orig { transition: none; } .lb-amb { display: none; }
   .lb.up-in :is(.lb-btn, .lb-top, .lb-cap) { animation: none; }
   .lb.idle :is(.lb-btn, .lb-top, .lb-cap) { transform: none; }
-  .lb.playing .lb-ph img { animation: none; }
-  .lb-card span, .lb-card b, .lb-card i { transition: none; } .lb-card.on, .lb-card { transition: opacity .2s linear, visibility 0s; }
+  .lb.show .lb-ph img, .lb.show .lb-ph:not(.zoom) img, .lb-card.on > img { animation: none; }
+  .lb-card .tt > span, .lb-card .tt > span::after, .lb-card .tt .w, .lb-line .w { transition: none !important; opacity: 1; transform: none; filter: none; }
+  .lb-card.on, .lb-card { transition: opacity .2s linear, visibility 0s; }
+  .lb-resume { transition: opacity .2s linear, visibility 0s; transform: none; }
   .lb-q.loading { animation: none; }
   .tile, .tile img, .tile .ck .c0, .tile .ck .tk { transition: opacity .2s linear; } .tile img { filter: none !important; }
   body.selecting .tile, body.selecting .tile:active, .tile:active { transform: none; }
@@ -1109,13 +1136,16 @@ html[lang="vi"] .fx-por-ctl .fx-btn { font-family: 'Cormorant Garamond', serif; 
 <div class="lb idle" id="lb" role="dialog" aria-modal="true" aria-label="Photo viewer">
   <div class="lb-amb" id="lbAmb" aria-hidden="true"><img alt=""><img alt=""></div>
   <div class="lb-stage" id="lbStage"></div>
-  <div class="lb-card" id="lbCard" aria-hidden="true"><span></span><b></b><i></i></div>
+  <div class="lb-card" id="lbCard" aria-hidden="true"><img alt=""><div class="tt"><span></span><b></b></div></div>
+  <button class="lb-btn lb-resume" id="lbResume" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6c0 .5.5.8.9.5l8.6-5.8c.4-.3.4-.8 0-1.1L9.4 5.7c-.4-.3-.9 0-.9.5z" fill="currentColor" stroke="none"/></svg></button>
+  <button class="lb-btn lb-mute" id="lbMute" aria-label="Music" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 9.5h3l4.5-4v13l-4.5-4h-3z"/><path class="i-on" d="M15.5 9a4.2 4.2 0 010 6M18 6.5a7.8 7.8 0 010 11"/><path class="i-off" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
   <div class="lb-top"><span id="lbCount"></span><span class="lb-q" id="lbQ"></span><i class="lb-prog" id="lbProg" aria-hidden="true"></i></div>
   <button class="lb-btn lb-dl" id="lbDl"><svg viewBox="0 0 24 24" aria-hidden="true"><circle class="tr" cx="12" cy="12" r="10.5"/><circle class="rg" cx="12" cy="12" r="10.5"/><path class="ar" d="M12 5.5v11M7.5 12.5l4.5 4.5 4.5-4.5"/><path class="ok" d="M7.6 12.4l3 3 5.8-6.2"/></svg><span class="lbl" id="lbDlLbl" aria-live="polite"></span></button>
   <button class="lb-btn lb-play" id="lbPlay" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-play" d="M8.5 6.2v11.6c0 .5.5.8.9.5l8.6-5.8c.4-.3.4-.8 0-1.1L9.4 5.7c-.4-.3-.9 0-.9.5z"/><path class="i-pause" d="M9 6.5v11M15 6.5v11"/></svg></button>
   <button class="lb-btn lb-sel" id="lbSel" hidden></button>
   <button class="lb-btn lb-close" id="lbClose" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button>
-  <div class="lb-bar" id="lbBar" aria-hidden="true"></div>
+  <div class="lb-bar" id="lbBar" role="group" aria-label="Chapters"></div>
+  <div class="lb-line" id="lbLine" aria-live="polite"></div>
   <button class="lb-btn lb-prev" id="lbPrev" aria-label="Previous"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg></button>
   <button class="lb-btn lb-next" id="lbNext" aria-label="Next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></button>
   <div class="lb-cap" id="lbCap"></div>
@@ -3558,6 +3588,12 @@ function upRailCache() {
   P.sort((p, q) => p.top - q.top);
   /* pinned effect tracks (the cinema): the scroll range in which their sticky stage fills the screen */
   const tracks = [...tl.querySelectorAll('.fx-cin-track')].map(t => { const r = t.getBoundingClientRect(); return [r.top + sy - fxTop - 40, r.bottom + sy - innerHeight + 40]; });
+  /* letters, lantern and portrait: the stage and its buttons and notes; the rail stays away while any of them reaches into its zone at the bottom */
+  const zone = 90;
+  tl.querySelectorAll('.fx-let, .fx-let-under, .fx-lan, .fx-lan-meter, .fx-lan-tools, .fx-por-wrap, .fx-por-note, .fx-por-ctl, .fx-por-count').forEach(el => {
+    const r = el.getBoundingClientRect(); if (!r.height) return;
+    tracks.push([r.top + sy - innerHeight - 8, r.bottom + sy - innerHeight + zone]);
+  });
   UPH.cache = { L, P, sw, end, fxTop, tracks, cw: rail.clientWidth, max: document.documentElement.scrollHeight - innerHeight };
   line.l.style.setProperty('--rw', sw + 'px');
   line.ticks.forEach(t => t.remove()); line.ticks = L.slice(1).map(o => { const t = document.createElement('i'); t.className = 'up-rl-tick'; t.style.left = (o.x - 1) + 'px'; line.l.appendChild(t); return t; });
@@ -3711,11 +3747,14 @@ function show(i, dir) {
     if (pv.done) img.src = preview(it);
     else { img.src = thumb(it); pv.ready.then(() => { if (token === my) img.src = preview(it); }).catch(() => {}); }
     if (keep) {
+      /* Play the Day: the new photo develops like a print rising out of the dark while the last one fades (calm: a plain crossfade) */
       const ms = FX.calm ? 200 : 900;
       keep.classList.add('out'); keep.style.zIndex = '0'; ph.style.zIndex = '1';
-      ph.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease' });
+      if (FX.calm) ph.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, easing: 'ease' });
+      else ph.animate([{ opacity: 0, filter: 'sepia(.6) saturate(.2) brightness(.35) contrast(.85) blur(6px)' }, { opacity: 1, offset: .45 }, { opacity: 1, filter: 'sepia(0) saturate(1) brightness(1) contrast(1) blur(0)' }], { duration: 1500, easing: 'cubic-bezier(.16,1,.3,1)' });
       const gone = () => keep.remove(); keep.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease', fill: 'forwards' }).finished.then(gone, gone);
     }
+    if (lb.classList.contains('show')) upFocus(it, ph);
     if (!saveData && !playing) {
       origTimer = setTimeout(() => pv.ready.then(startOriginal, startOriginal), 350);   // skip originals while flicking through
       function startOriginal() {
@@ -3733,7 +3772,7 @@ function show(i, dir) {
       }
     }
   }
-  paintMeta();
+  paintMeta(); upLine(it);
   preloadAround(i, lastDir);
   document.getElementById('lbPrev').style.visibility = neighbour(i, -1) >= 0 ? '' : 'hidden';
   document.getElementById('lbNext').style.visibility = neighbour(i, 1) >= 0 ? '' : 'hidden';
@@ -3752,7 +3791,7 @@ function closeViewerNow() {
   cancelOriginal(); token++; upPeekDrop(); upAmbClear();
   const v = stage.querySelector('video'); if (v) v.pause();
   stage.replaceChildren(); elImg = null; elPh = null; lb.style.removeProperty('--lb-a');
-  lb.classList.remove('open', 'up-in'); document.body.style.overflow = '';
+  lb.classList.remove('open', 'up-in', 'show'); document.body.style.overflow = ''; upLine(null);
   history.replaceState(null, '', location.pathname + location.search);
   if (favDirty) { favDirty = false; if (VIEW !== 'story') { const y = scrollY; render(); scrollTo(0, y); } }
   const tile = tl.querySelector('[data-i="' + cur + '"]'), ay = FX.anchorFor(cur);   // a photo inside an effect: its own scroll position, never scrollIntoView on a sticky stage
@@ -3772,23 +3811,30 @@ const PLAY_MS = 5000; let playing = false, playTimer = 0;
 document.getElementById('lbSel').addEventListener('click', () => { toggleSel(cur); paintMeta(); });
 const lbPlay = document.getElementById('lbPlay');
 function schedulePlay() {
-  clearTimeout(playTimer); upSegPaint(true);
-  const my = token;
+  clearTimeout(playTimer);
+  const my = token, it = ITEMS[cur], own = STORY.closer && STORY.closer[it.id], hold = upHold(own && own[lang] ? 6200 : 4600);   // cuts land on the song's bar lines
+  upSegPaint(true, hold);
+  lb.style.setProperty('--push', Math.round(hold + 1500) + 'ms');
   playTimer = setTimeout(() => {
     if (!playing || token !== my) return;
     const nx = neighbour(cur, 1); if (nx < 0) { stopPlay(); return; }
     /* a new chapter gets its title card first, then its first photo develops out of the card */
     const go = () => { if (!playing || token !== my) return; if (ITEMS[nx].c && ITEMS[nx].c !== ITEMS[cur].c) upCard(nx, () => { if (playing && token === my) step(1); }); else step(1); };
     load(preview(ITEMS[nx])).ready.then(go, go);
-  }, PLAY_MS);
+  }, hold);
 }
-function startPlay() { playing = true; lb.classList.add('playing'); lb.style.setProperty('--push', (PLAY_MS + 900) + 'ms'); lbPlay.setAttribute('aria-label', 'Pause'); cancelOriginal(); resetZoom(); upSegBuild(); schedulePlay(); }
-function stopPlay() { playing = false; clearTimeout(playTimer); upCardHide(); lb.classList.remove('playing'); lbPlay.setAttribute('aria-label', 'Play'); }
+function startPlay(card) {
+  playing = true; lb.classList.add('playing', 'show'); lbPlay.setAttribute('aria-label', 'Pause'); document.getElementById('lbResume').setAttribute('aria-label', 'Play');
+  cancelOriginal(); resetZoom(); upSegBuild(); upMusicOn(); if (elPh) upFocus(ITEMS[cur], elPh);
+  if (card) { const my = token; upCard(cur, () => { upCardHide(); if (playing && token === my) schedulePlay(); }); upSegPaint(false); } else schedulePlay();
+}
+function stopPlay() { playing = false; clearTimeout(playTimer); upCardHide(); upMusicOff(); lb.classList.remove('playing'); lbPlay.setAttribute('aria-label', 'Play'); upSegPaint(false); }
 lbPlay.addEventListener('click', () => playing ? stopPlay() : startPlay());
+document.getElementById('lbResume').addEventListener('click', () => { if (!playing) startPlay(); });
 document.getElementById('playBtn').addEventListener('click', () => {
   STORYNAV = storyNav();
   NAV = STORYNAV.slice(); if (!NAV.length) return;
-  openViewer(NAV[0]); startPlay(); upCard(NAV[0], null);
+  openViewer(NAV[0]); startPlay(true);
   if (lb.requestFullscreen) lb.requestFullscreen().catch(() => {});
 });
 document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && playing) stopPlay(); });
@@ -3905,7 +3951,7 @@ function pointerEnd(e) {
   if (mode === 'pull') { if (dy > 120 || gvy > .5) closeViewer(); else upSettle(); return; }
   if (mode === 'pan') { upClamp(); applyTransform(); return; }
   if (moved) { upSettle(); return; }
-  if (playing) { stopPlay(); return; }
+  if (lb.classList.contains('show') && scale === 1) { playing ? stopPlay() : startPlay(); return; }   // Play the Day: a tap pauses and resumes
   if (scale === 1) { upZoomAt(2.6, e.clientX, e.clientY); upClamp(); }
   else { scale = 1; tx = 0; ty = 0; }
   applyTransform();
@@ -4107,23 +4153,37 @@ function upSettle() {
 
 /* ── Play the Day as a film: title cards between chapters, a segmented hairline ── */
 let upCardTimer = 0, upSegs = [];
+const upWords = (el, text) => { el.replaceChildren(); String(text || '').split(/\s+/).filter(Boolean).forEach((w, k) => { const s = mk('span', 'w', w); s.style.setProperty('--k', k); el.appendChild(s); el.appendChild(document.createTextNode(' ')); }); };
 function upCard(j, then) {
-  const k = ITEMS[j] && ITEMS[j].c; if (!k) { if (then) then(); return; }
+  const it = ITEMS[j], k = it && it.c; if (!k) { if (then) then(); return; }
   const t = T[lang], list = STORY.chapters.filter(c => (c.k === TEA) === (k === TEA)), n = list.findIndex(c => c.k === k);
-  lbCard.children[0].textContent = k === TEA ? t.ev_tea_d : n >= 0 ? t.chapter + ' ' + (n + 1) : '';
-  lbCard.children[1].textContent = t['ch_' + k] || '';
-  UP.grain(); lbCard.classList.add('on');
-  clearTimeout(upCardTimer); upCardTimer = setTimeout(() => { upCardTimer = 0; if (then) then(); else upCardHide(); }, FX.calm ? 1200 : 1600);
+  const img = lbCard.querySelector('img'), lab = lbCard.querySelector('.tt > span'), nm = lbCard.querySelector('.tt > b');
+  const pv = load(preview(it)); img.src = pv.done ? preview(it) : thumb(it);
+  if (!pv.done) pv.ready.then(() => { if (lbCard.classList.contains('on') && img.src.endsWith(thumb(it))) img.src = preview(it); }).catch(() => {});
+  lab.textContent = k === TEA ? t.ev_tea_d : n >= 0 ? t.chapter + ' ' + (n + 1) : '';
+  upWords(nm, t['ch_' + k] || '');
+  UP.grain(); lbCard.classList.remove('on'); void lbCard.offsetWidth; lbCard.classList.add('on');
+  const ms = FX.calm ? 1200 : upHold(2600);
+  clearTimeout(upCardTimer); upCardTimer = setTimeout(() => { upCardTimer = 0; if (then) then(); else upCardHide(); }, ms);
 }
 function upCardHide() { clearTimeout(upCardTimer); upCardTimer = 0; lbCard.classList.remove('on'); }
+/* the chapter progress: one segment per chapter, each a button that jumps to that chapter */
 function upSegBuild() {
   lbBar.replaceChildren(); upSegs = [];
   if (!NAV || !NAV.length) return;
-  let s = null;
-  NAV.forEach((j, p) => { const c = ITEMS[j].c || ''; if (!s || s.c !== c) { s = { c, from: p, n: 0, el: document.createElement('i') }; upSegs.push(s); lbBar.appendChild(s.el); } s.n++; });
+  let s = null; const t = T[lang];
+  NAV.forEach((j, p) => {
+    const c = ITEMS[j].c || '';
+    if (!s || s.c !== c) {
+      const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', t['ch_' + c] || ''); b.title = t['ch_' + c] || '';
+      s = { c, from: p, n: 0, el: b }; const go = s.from; b.addEventListener('click', e => { e.stopPropagation(); wake(); upCardHide(); show(NAV[go], 1); });
+      upSegs.push(s); lbBar.appendChild(b);
+    }
+    s.n++;
+  });
   upSegs.forEach(s => s.el.style.setProperty('--n', s.n));
 }
-function upSegPaint(anim) {
+function upSegPaint(anim, ms) {
   if (!upSegs.length || !NAV) return;
   const p = NAV.indexOf(cur); if (p < 0) return;
   let on = null;
@@ -4131,7 +4191,80 @@ function upSegPaint(anim) {
     const f = p >= s.from + s.n ? 1 : p < s.from ? 0 : (p - s.from) / s.n; if (p >= s.from && p < s.from + s.n) on = s;
     s.el.style.setProperty('--ft', '0ms'); s.el.style.setProperty('--f', f.toFixed(4));
   });
-  if (anim && playing && on) { void on.el.offsetWidth; on.el.style.setProperty('--ft', PLAY_MS + 'ms'); on.el.style.setProperty('--f', ((p - on.from + 1) / on.n).toFixed(4)); }
+  if (anim && playing && on) { void on.el.offsetWidth; on.el.style.setProperty('--ft', Math.round(ms || PLAY_MS) + 'ms'); on.el.style.setProperty('--f', ((p - on.from + 1) / on.n).toFixed(4)); }
+}
+
+/* ── the song: "Gentle Hands" from the home page, only while Play the Day runs. Loaded on the first Play press, faded in and out
+   through a gain node (iOS ignores element volume), muted state kept for the session. 180 bpm: cuts land on bar lines. ── */
+const UPM = { el: null, ctx: null, gain: null, t: 0, raf: 0, muted: (() => { try { return sessionStorage.getItem('weddingPlayMute') === '1'; } catch (_) { return false; } })() };
+const UPM_VOL = .8, UPM_BAR = 4 * .333324, UPM_ORG = .4336;   // measured: 180.0 bpm, first downbeat at 0.434 s, 195.6 s long
+function upMusicEl() {
+  if (UPM.el) return UPM.el;
+  const a = new Audio(); a.preload = 'auto'; a.loop = true; a.src = '../../Gentle%20Hands.mp3'; UPM.el = a;
+  try {
+    const C = window.AudioContext || window.webkitAudioContext; UPM.ctx = new C();
+    UPM.gain = UPM.ctx.createGain(); UPM.gain.gain.value = 0; UPM.ctx.createMediaElementSource(a).connect(UPM.gain).connect(UPM.ctx.destination);
+  } catch (_) { UPM.ctx = null; UPM.gain = null; a.volume = 0; }
+  return a;
+}
+function upGainTo(v, s) {
+  if (UPM.gain) { const g = UPM.gain.gain, t = UPM.ctx.currentTime; g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.linearRampToValueAtTime(v, t + s); return; }
+  const a = UPM.el; if (!a) return; cancelAnimationFrame(UPM.raf);
+  const v0 = a.volume, t0 = performance.now(), tick = now => { const k = Math.min(1, (now - t0) / (s * 1000)); a.volume = v0 + (v - v0) * k; if (k < 1) UPM.raf = requestAnimationFrame(tick); };
+  UPM.raf = requestAnimationFrame(tick);
+}
+function upMusicOn() {
+  const a = upMusicEl(); clearTimeout(UPM.t);
+  if (UPM.ctx && UPM.ctx.state === 'suspended') UPM.ctx.resume().catch(() => {});
+  const p = a.play(); if (p) p.catch(() => {});
+  upGainTo(UPM.muted ? 0 : UPM_VOL, 1.5); upMutePaint();
+}
+function upMusicOff() {
+  const a = UPM.el; if (!a || a.paused) return;
+  upGainTo(0, 1.5); clearTimeout(UPM.t); UPM.t = setTimeout(() => { if (!playing) a.pause(); }, 1600);
+}
+function upMutePaint() { const b = document.getElementById('lbMute'); b.setAttribute('aria-pressed', UPM.muted ? 'true' : 'false'); b.setAttribute('aria-label', UPM.muted ? 'Music off' : 'Music on'); }
+document.getElementById('lbMute').addEventListener('click', e => {
+  e.stopPropagation(); UPM.muted = !UPM.muted; try { sessionStorage.setItem('weddingPlayMute', UPM.muted ? '1' : '0'); } catch (_) {}
+  if (playing && UPM.el) upGainTo(UPM.muted ? 0 : UPM_VOL, .6); upMutePaint(); wake();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && playing) stopPlay(); });
+/* how long the photo on screen stays: at least minMs, ending on the next bar line of the song while it plays */
+function upHold(minMs) {
+  const a = UPM.el; if (!a || a.paused || a.readyState < 2 || !isFinite(a.currentTime)) return Math.max(minMs, PLAY_MS);
+  const t = a.currentTime, nb = UPM_ORG + Math.ceil((t + minMs / 1000 - UPM_ORG) / UPM_BAR) * UPM_BAR;
+  return Math.max(minMs, (nb - t) * 1000);
+}
+
+/* ── the slow drift goes toward the busiest part of the photo: edge energy of a 24 px copy of the thumbnail, a little centre bias ── */
+const upFocusC = new Map();
+function upFocus(it, ph) {
+  const set = f => { ph.style.setProperty('--fx', (f[0] * 100).toFixed(1) + '%'); ph.style.setProperty('--fy', (f[1] * 100).toFixed(1) + '%'); };
+  const hit = upFocusC.get(it.id); if (hit) { set(hit); return; }
+  if (FX.calm || it.k === 'v') return;
+  const im = new Image(); im.src = thumb(it);
+  (im.decode ? im.decode() : Promise.resolve()).then(() => {
+    const W = 24, H = Math.max(8, Math.min(48, Math.round(24 * it.h / it.w))), c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, W, H);
+    const d = x.getImageData(0, 0, W, H).data, L = new Float32Array(W * H);
+    for (let i = 0; i < W * H; i++) L[i] = .299 * d[i * 4] + .587 * d[i * 4 + 1] + .114 * d[i * 4 + 2];
+    let sx = 0, sy = 0, sw = 0;
+    for (let y = 0; y < H - 1; y++) for (let q = 0; q < W - 1; q++) {
+      const i = y * W + q, g = Math.abs(L[i + 1] - L[i]) + Math.abs(L[i + W] - L[i]), u = q / W - .5, v = y / H - .45;
+      const w = g * g * (1 - 1.4 * (u * u + v * v)); if (w <= 0) continue; sx += w * (q + .5) / W; sy += w * (y + .5) / H; sw += w;
+    }
+    const f = sw ? [Math.min(.8, Math.max(.2, sx / sw)), Math.min(.75, Math.max(.2, sy / sw))] : [.5, .42];
+    upFocusC.set(it.id, f); set(f);
+  }).catch(() => {});
+}
+
+/* ── a closer line from the story, over its photo while Play the Day shows it ── */
+const lbLine = document.getElementById('lbLine');
+function upLine(it) {
+  const own = it && lb.classList.contains('show') && STORY.closer && STORY.closer[it.id], text = own && own[lang];
+  lbLine.classList.remove('on');
+  if (!text) { lbLine.replaceChildren(); return; }
+  upWords(lbLine, text); void lbLine.offsetWidth; lbLine.classList.add('on');
 }
 
 /* ── All Photos: tiles develop in when loaded and in view, staggered within the batch that entered ── */
