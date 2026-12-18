@@ -164,6 +164,7 @@ body.selecting { padding-bottom: 96px; }
 .views button.sel-btn { border-color: var(--gold); color: var(--gold); }
 .views a.extra-btn { flex: none; white-space: nowrap; font-family: 'Cinzel', serif; font-size: 10px; font-weight: 500; letter-spacing: .16em; text-decoration: none;
   padding: 8px 15px; border: 1px solid var(--gold); color: var(--bg); background: var(--gold); transition: all .22s; }
+.egg { color: inherit; text-decoration: none; cursor: inherit; pointer-events: auto; position: relative; z-index: 2; }
 .views a.extra-btn:hover, .views a.extra-btn:focus-visible { background: transparent; color: var(--gold); }
 body.selecting .views button.sel-btn { background: var(--gold); color: var(--bg); }
 
@@ -366,6 +367,15 @@ const hasTime = it => !!it.ts && it.ts.length > 10;      // a few forwarded file
 /* story.json: { chapters:[ { k, r:[[from,to],...] time ranges, o: opening photo id, p:[photo ids] } ], closer:{ id:1 } photos with a real-size detail in z/<id>.jpg } */
 let STORY = { chapters: [], closer: {} }, VIEW = 'story', NAV = null, STORYNAV = [], STACK = [];
 const byId = new Map();
+/* A chapter name ending in ":)" gets a quiet link on the smiley (a hidden page for the party people). */
+function fillName(el, name) {
+  const m = /^(.*\S)\s*:\)$/.exec(name || '');
+  if (!m) { el.textContent = name; return el; }
+  el.textContent = m[1] + ' ';
+  const a = document.createElement('a'); a.className = 'egg'; a.href = '../rave/index.html'; a.textContent = ':)';
+  a.addEventListener('click', e => e.stopPropagation());
+  el.appendChild(a); return el;
+}
 function chapterOf(it) {
   if (STORY.x && STORY.x[it.id]) return STORY.x[it.id];
   if (!hasTime(it)) return null;
@@ -437,8 +447,8 @@ function renderStory() {
     const oi = byId.get(c.o); if (oi == null) return;
     const o = ITEMS[oi], sec = mk('section', 's-ch' + (o.w < o.h ? ' port' : '')); sec.id = 's-' + c.k;
     const num = t.chapter + ' ' + (n + 1), name = t['ch_' + c.k];
-    const side = mk('div', 's-side'); side.appendChild(mk('span', '', num)); side.appendChild(mk('h2', '', name)); sec.appendChild(side);
-    const op = photo(oi, 's-open', n === 0), ti = mk('div', 's-title'); ti.appendChild(mk('span', '', num)); ti.appendChild(mk('h2', '', name)); op.appendChild(ti); sec.appendChild(op);
+    const side = mk('div', 's-side'); side.appendChild(mk('span', '', num)); side.appendChild(fillName(mk('h2', '', ''), name)); sec.appendChild(side);
+    const op = photo(oi, 's-open', n === 0), ti = mk('div', 's-title'); ti.appendChild(mk('span', '', num)); ti.appendChild(fillName(mk('h2', '', ''), name)); op.appendChild(ti); sec.appendChild(op);
     const body = mk('div', 's-body'); sec.appendChild(body);
     if (STORY.closer[c.o]) body.appendChild(closer(oi));
     /* rows of one to three photos; a single upright photo left over at the end joins the first row that holds one wide photo */
@@ -497,7 +507,7 @@ function renderGrid() {
       sec = key;
       if (ck || h) {
         const el = document.createElement('h3'); el.className = 'hour-h';
-        if (ck) { seen[ck] = (seen[ck] || 0) + 1; el.id = 'c-' + ck + (seen[ck] > 1 ? '-' + seen[ck] : ''); el.textContent = t['ch_' + ck]; }
+        if (ck) { seen[ck] = (seen[ck] || 0) + 1; el.id = 'c-' + ck + (seen[ck] > 1 ? '-' + seen[ck] : ''); fillName(el, t['ch_' + ck]); }
         else { el.id = 'h-' + d + '-' + h; el.textContent = h + ':00'; }
         frag.appendChild(el);
         railLink(el.id, ck ? t['ch_' + ck].toUpperCase() : h + ':00');

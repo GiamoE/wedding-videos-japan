@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>You found it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050407; --ink: #F3E9F7; --dim: #B7A6C4; --gold: #D9AE52;
+  --violet: 122, 48, 170; --magenta: 196, 40, 120;
+  --out: cubic-bezier(.16, 1, .3, 1);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 19px/1.55 'Cormorant Garamond', Georgia, serif; overflow-x: hidden; }
+
+/* the room: two soft lights that breathe slowly, never flash */
+.room { position: fixed; inset: -20%; z-index: 0; pointer-events: none; }
+.room::before, .room::after { content: ""; position: absolute; width: 70vmax; height: 70vmax; border-radius: 50%; filter: blur(40px); opacity: .32; }
+.room::before { left: 0; top: 0; background: radial-gradient(circle, rgba(var(--violet), .9), transparent 65%); animation: drift1 26s ease-in-out infinite alternate; }
+.room::after { right: 0; bottom: 0; background: radial-gradient(circle, rgba(var(--magenta), .75), transparent 65%); animation: drift2 31s ease-in-out infinite alternate; }
+@keyframes drift1 { from { transform: translate(0, 0) scale(1); } to { transform: translate(18vw, 22vh) scale(1.12); } }
+@keyframes drift2 { from { transform: translate(0, 0) scale(1.08); } to { transform: translate(-20vw, -18vh) scale(.96); } }
+
+.bar { position: fixed; top: 0; left: 0; right: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+  background: linear-gradient(rgba(5,4,7,.85), rgba(5,4,7,0)); }
+.bar a, .music-btn { font: 500 11px/1 Cinzel, serif; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); text-decoration: none;
+  border: 1px solid rgba(217,174,82,.35); background: rgba(5,4,7,.4); padding: 10px 14px; transition: color .4s, border-color .4s, background .4s; }
+.bar a:hover, .music-btn:hover, .music-btn.playing { color: var(--ink); border-color: var(--gold); }
+.right { display: flex; align-items: center; gap: 10px; }
+.music-btn { cursor: pointer; width: 40px; height: 34px; padding: 0; font-size: 15px; letter-spacing: 0; display: inline-flex; align-items: center; justify-content: center; }
+.now { font: italic 400 16px/1.2 'Cormorant Garamond', serif; color: var(--dim); opacity: 0; transform: translateY(-4px); transition: opacity 1.2s var(--out), transform 1.2s var(--out); white-space: nowrap; }
+.now.show { opacity: 1; transform: none; }
+@media (max-width: 520px) { .now { display: none; } }
+
+main { position: relative; z-index: 1; }
+.hero { min-height: 100svh; display: grid; place-items: center; text-align: center; padding: 18vh 22px 10vh; }
+.kick { font: 500 12px/1 Cinzel, serif; letter-spacing: .42em; text-transform: uppercase; color: var(--gold); margin: 0 0 22px; }
+h1 { font: 400 clamp(46px, 11vw, 132px)/.95 Cinzel, serif; letter-spacing: .08em; margin: 0; text-transform: uppercase;
+  background: linear-gradient(100deg, #fff 10%, #E7C8F2 45%, #F2B8D4 70%, #fff 95%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.sub { font-style: italic; font-size: clamp(20px, 2.6vw, 26px); color: var(--dim); max-width: 34ch; margin: 26px auto 0; }
+.hint { margin-top: 9vh; font: 500 10.5px/1 Cinzel, serif; letter-spacing: .3em; color: rgba(243,233,247,.45); text-transform: uppercase; }
+.hint i { display: block; width: 1px; height: 44px; margin: 14px auto 0; background: linear-gradient(var(--gold), transparent); }
+
+.flow { max-width: 1180px; margin: 0 auto; padding: 0 22px 18vh; display: grid; grid-template-columns: repeat(12, 1fr); gap: 9vh 22px; }
+figure { margin: 0; position: relative; opacity: 0; transform: translateY(46px) scale(.985); transition: opacity 1.6s var(--out), transform 1.6s var(--out); }
+figure.in { opacity: 1; transform: none; }
+figure img { width: 100%; height: auto; display: block; box-shadow: 0 40px 90px -40px rgba(var(--magenta), .55), 0 0 0 1px rgba(255,255,255,.06); }
+figcaption { margin-top: 12px; font: 500 10.5px/1 Cinzel, serif; letter-spacing: .3em; color: rgba(243,233,247,.5); }
+.f-wide { grid-column: 1 / -1; }
+.f-l { grid-column: 1 / span 7; }
+.f-r { grid-column: 6 / -1; }
+.f-pl { grid-column: 2 / span 5; }
+.f-pr { grid-column: 7 / span 5; align-self: center; }
+@media (max-width: 760px) { .flow { gap: 7vh 0; } .f-l, .f-r, .f-pl, .f-pr { grid-column: 1 / -1; } }
+
+.end { position: relative; z-index: 1; text-align: center; padding: 4vh 22px 20vh; }
+.end p { font-style: italic; font-size: clamp(22px, 3vw, 30px); margin: 0 0 30px; }
+.end a { font: 500 11px/1 Cinzel, serif; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); text-decoration: none; border: 1px solid var(--gold); padding: 15px 22px; }
+
+/* rave light: lasers, haze and a floor glow, all driven by the music (smoothed, never strobing) */
+#fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; mix-blend-mode: screen; }
+:root { --beat: 0; }
+figure img { transform: scale(calc(1 + var(--beat) * .014)); box-shadow: 0 40px 90px -40px rgba(var(--magenta), calc(.35 + var(--beat) * .5)), 0 0 calc(30px + var(--beat) * 60px) -10px rgba(var(--violet), calc(.15 + var(--beat) * .45)), 0 0 0 1px rgba(255,255,255,.06); }
+.tap { display: none; margin: 34px auto 0; font: 500 11px/1 Cinzel, serif; letter-spacing: .3em; text-transform: uppercase; color: var(--ink); border: 1px solid rgba(217,174,82,.6); padding: 14px 20px; width: max-content; animation: breathe 3.2s ease-in-out infinite; }
+body.waiting .tap { display: block; }
+@keyframes breathe { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+h1 { text-shadow: 0 0 calc(var(--beat) * 40px) rgba(var(--magenta), .5); }
+@media (prefers-reduced-motion: reduce) { figure img { transform: none; } .tap { animation: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .room::before, .room::after { animation: none; }
+  figure { opacity: 1; transform: none; transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="room" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<nav class="bar">
+  <a href="../photos/index.html">&larr; Photos</a>
+  <div class="right">
+    <span class="now" id="now-playing"></span>
+    <button class="music-btn" id="music-btn" onclick="toggleMusic()" title="Toggle music">♪</button>
+  </div>
+</nav>
+
+<audio id="bg-music" preload="auto">
+  <source src="./music.mp3" type="audio/mpeg">
+</audio>
+
+<main>
+  <header class="hero">
+    <div>
+      <p class="kick">You found it</p>
+      <h1>Afterparty</h1>
+      <p class="sub">For the ones who were there from the first dance until the lights came on.</p>
+      <p class="tap">Tap anywhere to start the music</p>
+      <p class="hint">Turn it up and scroll<i></i></p>
+    </div>
+  </header>
+  <section class="flow" id="flow"></section>
+</main>
+
+<footer class="end">
+  <p>See you on the dance floor.</p>
+  <a href="../photos/index.html">Back to all the photos</a>
+</footer>
+
+<script>
+/* ── PHOTOS ───────────────────────────── */
+(function () {
+  var BASE = 'https://giamoe.github.io/wedding-previews/p/';
+  var P = [["cee8964762", 1800, 1211, "17:53"], ["b876dd45e2", 1200, 1800, "17:15"], ["b41f0a3d6d", 1200, 1800, "17:58"], ["c99fdd45fd", 1800, 1200, "20:02"], ["b84d10adf5", 1800, 1200, "20:08"], ["c9db82cdd0", 1800, 1210, "21:50"], ["c7a3a17024", 1800, 1211, "21:50"], ["p/r20260829223840.jpg", 1350, 1800, "22:38"], ["p/r20260829223856.jpg", 1350, 1800, "22:38"], ["cc44302903", 1800, 1211, "22:50"], ["p/r20260829230911.jpg", 1350, 1800, "23:09"], ["p/r20260829230918.jpg", 1350, 1800, "23:09"], ["p/r20260829231013.jpg", 1350, 1800, "23:10"], ["p/r20260829231021.jpg", 1350, 1800, "23:10"], ["p/r20260829231028.jpg", 1350, 1800, "23:10"], ["p/r20260829231113.jpg", 1350, 1800, "23:11"], ["p/r20260829231121.jpg", 1350, 1800, "23:11"], ["c2ef149f40", 1800, 1211, "23:45"], ["p/r20260829234604.jpg", 1350, 1800, "23:46"], ["p/r20260829234612.jpg", 1350, 1800, "23:46"], ["p/r20260830003847.jpg", 1350, 1800, "00:38"], ["p/r20260830003855.jpg", 1350, 1800, "00:38"]];
+  /* layout: the group wide, landscape photos swing left and right, uprights stand in pairs */
+  var CLS = [], side = 0, open = false;
+  P.forEach(function (p, i) {
+    if (i === 0) { CLS.push('f-wide'); return; }
+    if (p[2] > p[1]) { CLS.push(open ? 'f-pr' : 'f-pl'); open = !open; }
+    else { open = false; CLS.push(side++ % 2 ? 'f-r' : 'f-l'); }
+  });
+  var flow = document.getElementById('flow');
+  P.forEach(function (p, i) {
+    var f = document.createElement('figure'); f.className = CLS[i] || 'f-wide';
+    var im = document.createElement('img'); im.src = p[0].indexOf('/') > 0 ? p[0] : BASE + p[0] + '.jpg'; im.width = p[1]; im.height = p[2]; im.alt = ''; im.loading = i < 2 ? 'eager' : 'lazy'; im.decoding = 'async';
+    var c = document.createElement('figcaption'); c.textContent = p[3];
+    f.appendChild(im); f.appendChild(c); flow.appendChild(f);
+  });
+  var figs = [].slice.call(flow.querySelectorAll('figure'));
+  if (!('IntersectionObserver' in window)) { figs.forEach(function (f) { f.classList.add('in'); }); return; }
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -12% 0px', threshold: .08 });
+  figs.forEach(function (f) { io.observe(f); });
+})();
+
+/* ── RAVE LIGHT ───────────────────────── */
+(function () {
+  var cv = document.getElementById('fx'), cx = cv.getContext('2d');
+  var audio = document.getElementById('bg-music');
+  var calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var W = 0, H = 0, D = 1, an = null, buf = null, level = 0, last = 0;
+  function size() { D = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = Math.round(W * D); cv.height = Math.round(H * D); }
+  size(); addEventListener('resize', size);
+
+  /* the analyser is made on a real tap or click, so the browser never mutes the song */
+  function hook() {
+    if (an) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      var ac = new AC(), src = ac.createMediaElementSource(audio);
+      an = ac.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = .6;
+      src.connect(an); an.connect(ac.destination); buf = new Uint8Array(an.frequencyBinCount);
+      if (ac.state === 'suspended') ac.resume();
+    } catch (_) { an = null; }
+  }
+  window.raveAudioOn = function () {
+    var ua = navigator.userActivation;
+    if (!ua || ua.isActive) { hook(); return; }
+    var go = function () { hook(); ['click', 'keydown', 'touchend'].forEach(function (e) { removeEventListener(e, go, true); }); };
+    ['click', 'keydown', 'touchend'].forEach(function (e) { addEventListener(e, go, true); });
+  };
+
+  var BEAMS = [
+    { x: .12, a: .55, w: .31, p: 0, h: 300 }, { x: .12, a: .35, w: .22, p: 2.1, h: 190 },
+    { x: .5, a: .0, w: .27, p: 1.2, h: 275 }, { x: .5, a: .0, w: .19, p: 4.0, h: 320 }, { x: .5, a: .0, w: .35, p: 2.6, h: 190 },
+    { x: .88, a: -.55, w: .29, p: 3.3, h: 300 }, { x: .88, a: -.35, w: .24, p: .7, h: 275 }
+  ];
+  var HAZE = [{ h: 300, s: .07, p: 0 }, { h: 275, s: .05, p: 2 }, { h: 190, s: .06, p: 4 }];
+
+  function bass() {
+    if (!an || audio.paused) return null;
+    an.getByteFrequencyData(buf);
+    var sum = 0; for (var i = 1; i <= 7; i++) sum += buf[i];
+    var v = sum / (7 * 255);
+    return Math.max(0, Math.min(1, (v - .42) / .5));
+  }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var t = now / 1000, dt = Math.min(.05, last ? t - last : .016); last = t;
+    var b = bass();
+    if (b == null) b = audio.paused ? .12 : .3 + .12 * Math.sin(t * 2.2);
+    /* rises fast, falls slowly: a pulse, never a flash */
+    var k = b > level ? 1 - Math.exp(-14 * dt) : 1 - Math.exp(-3 * dt);
+    level += (b - level) * k;
+    var L = calm ? .2 : level;
+    document.documentElement.style.setProperty('--beat', calm ? '0' : L.toFixed(3));
+
+    cx.setTransform(D, 0, 0, D, 0, 0); cx.clearRect(0, 0, W, H);
+    var len = Math.hypot(W, H) * 1.2;
+
+    /* haze */
+    HAZE.forEach(function (z, i) {
+      var x = W * (.5 + .35 * Math.sin(t * z.s * 6 + z.p)), y = H * (.35 + .25 * Math.cos(t * z.s * 5 + z.p));
+      var r = Math.max(W, H) * .55, g = cx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, 'hsla(' + z.h + ',90%,55%,' + (.05 + .16 * L) + ')'); g.addColorStop(1, 'hsla(' + z.h + ',90%,55%,0)');
+      cx.fillStyle = g; cx.fillRect(0, 0, W, H);
+    });
+
+    /* lasers: slow sweeps from the ceiling, brighter with the bass */
+    cx.lineCap = 'round';
+    BEAMS.forEach(function (bm, i) {
+      var ang = Math.PI / 2 + bm.a + (calm ? 0 : .42 * Math.sin(t * bm.w + bm.p));
+      var ox = W * bm.x, oy = -8, ex = ox + Math.cos(ang) * len, ey = oy + Math.sin(ang) * len;
+      var hue = (bm.h + 25 * Math.sin(t * .05 + i)) | 0, al = .22 + .6 * L;
+      var g = cx.createLinearGradient(ox, oy, ex, ey);
+      g.addColorStop(0, 'hsla(' + hue + ',100%,70%,' + al + ')'); g.addColorStop(.7, 'hsla(' + hue + ',100%,60%,' + al * .35 + ')'); g.addColorStop(1, 'hsla(' + hue + ',100%,60%,0)');
+      cx.strokeStyle = g;
+      cx.lineWidth = 12; cx.globalAlpha = .22; cx.beginPath(); cx.moveTo(ox, oy); cx.lineTo(ex, ey); cx.stroke();
+      cx.lineWidth = 2; cx.globalAlpha = 1; cx.beginPath(); cx.moveTo(ox, oy); cx.lineTo(ex, ey); cx.stroke();
+    });
+    cx.globalAlpha = 1;
+
+    /* floor glow */
+    var fg = cx.createLinearGradient(0, H, 0, H * .62);
+    fg.addColorStop(0, 'rgba(196,40,120,' + (.12 + .35 * L) + ')'); fg.addColorStop(1, 'rgba(196,40,120,0)');
+    cx.fillStyle = fg; cx.fillRect(0, H * .62, W, H * .38);
+  }
+  requestAnimationFrame(frame);
+})();
+
+/* ── MUSIC (same as the Thanks page) ── */
+(function () {
+  var audio = document.getElementById('bg-music');
+  var btn = document.getElementById('music-btn');
+  var nowPlayingEl = document.getElementById('now-playing');
+  /* two songs, one after the other, then back to the first */
+  var TRACKS = [['./music.mp3', 'Reasons To Die (Heal) · feat. Slayer Diesel'], ['./music2.mp3', 'On & On']];
+  var track = 0, SONG_TITLE = TRACKS[0][1];
+  var playing = false;
+
+  var hide = function () { btn.style.display = 'none'; };
+  audio.addEventListener('error', hide, true);
+  var srcEl = audio.querySelector('source'); if (srcEl) srcEl.addEventListener('error', hide);
+
+  audio.addEventListener('ended', function () {
+    track = (track + 1) % TRACKS.length; SONG_TITLE = TRACKS[track][1];
+    audio.src = TRACKS[track][0];
+    audio.play().then(function () { playing = true; reflectOn(); }).catch(function () {});
+  });
+
+  function reflectOn() {
+    btn.classList.add('playing'); btn.textContent = '♫'; document.body.classList.remove('waiting');
+    if (nowPlayingEl) { nowPlayingEl.textContent = SONG_TITLE; nowPlayingEl.classList.add('show'); }
+  }
+  function reflectOff() {
+    btn.classList.remove('playing'); btn.textContent = '♪';
+    if (nowPlayingEl) nowPlayingEl.classList.remove('show');
+  }
+
+  var TARGET_VOLUME = 0.7;
+
+  function fadeIn() {
+    audio.volume = 0;
+    var step = 0;
+    var timer = setInterval(function () {
+      step += 1;
+      var v = Math.min(TARGET_VOLUME, (step / 40) * TARGET_VOLUME);
+      audio.volume = v;
+      if (v >= TARGET_VOLUME) clearInterval(timer);
+    }, 60);
+  }
+
+  function startMusic() {
+    audio.play().then(function () { playing = true; reflectOn(); fadeIn(); window.raveAudioOn && window.raveAudioOn(); }).catch(function () {});
+  }
+
+  window.toggleMusic = function () {
+    if (playing) { playing = false; audio.pause(); reflectOff(); }
+    else { startMusic(); }
+  };
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { if (!audio.paused) audio.pause(); }
+    else if (playing) { audio.play().catch(function () {}); }
+  });
+
+  audio.play().then(function () {
+    playing = true; reflectOn(); fadeIn(); window.raveAudioOn && window.raveAudioOn();
+  }).catch(function () {
+    document.body.classList.add('waiting');
+    var events = ['click', 'keydown', 'touchstart'];
+    function onInteract(e) {
+      if (e && e.target && e.target.closest && e.target.closest('#music-btn')) return;
+      startMusic();
+      events.forEach(function (ev) { document.removeEventListener(ev, onInteract); });
+    }
+    events.forEach(function (ev) { document.addEventListener(ev, onInteract, { passive: true }); });
+  });
+})();
+</script>
+</body>
+</html>
