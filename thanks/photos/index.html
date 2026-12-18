@@ -54,6 +54,14 @@ body { font-family: 'EB Garamond', serif; background: var(--bg); color: var(--te
 
 /* heading */
 .head { text-align: center; padding: 150px 24px 26px; }
+.evs { display: flex; justify-content: center; gap: 0; margin: -60px auto 46px; max-width: 760px; border: 1px solid var(--gold); }
+.evs button { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 20px 14px 18px; background: transparent; border: 0; cursor: pointer; color: var(--gold); transition: background .3s, color .3s; }
+.evs button + button { border-left: 1px solid var(--gold); }
+.evs b { font-family: 'Cinzel', serif; font-weight: 600; font-size: clamp(14px, 2.4vw, 21px); letter-spacing: .14em; text-transform: uppercase; line-height: 1.2; }
+.evs span { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 16px; letter-spacing: .02em; opacity: .85; }
+.evs button:hover { background: var(--border); }
+.evs button[aria-pressed="true"] { background: var(--gold); color: var(--bg); }
+@media (max-width: 560px) { .evs { margin: -70px 6px 36px; } .evs button { padding: 16px 8px 14px; } }
 @media (max-width: 640px) { .head { padding-top: 170px; } }
 .section-label { display: block; font-family: 'Cinzel', serif; font-size: 10px; font-weight: 500; letter-spacing: .42em; color: var(--gold-dim); margin-bottom: 14px; }
 .section-title { font-family: 'Cinzel', serif; font-size: clamp(22px, 4vw, 38px); font-weight: 700; letter-spacing: .1em; line-height: 1.3;
@@ -246,6 +254,10 @@ body[data-view="wall"] .hour-h { padding: 8px 4px 3px; font-size: 14px; } body[d
 </nav>
 
 <header class="head">
+  <div class="evs" id="evs" role="group" aria-label="Celebrations">
+    <button data-ev="wedding"><b data-i18n="ev_wed">The Wedding</b><span data-i18n="ev_wed_d">29 August</span></button>
+    <button data-ev="tea"><b data-i18n="ch_second">The Tea Ceremony</b><span data-i18n="ev_tea_d">5 September</span></button>
+  </div>
   <span class="section-label" data-i18n="eyebrow">Our Wedding</span>
   <h1 class="section-title" data-i18n="heading">The Story of the Day</h1>
   <p class="note" id="note"></p>
@@ -281,9 +293,9 @@ body[data-view="wall"] .hour-h { padding: 8px 4px 3px; font-size: 14px; } body[d
 <script>
 /* ── TEXT ─────────────────────────────── */
 const T = {
-  en: { nav_home:'Home', nav_thanks:'Thanks', nav_photos:'Photos', eyebrow:'Our Wedding', heading:'The Story of the Day',
+  en: { n_tea:"The family tea ceremony, a week after the wedding. Tap a photo to see it full screen and download the original.", ev_wed:"The Wedding", ev_wed_d:"29 August", ev_tea_d:"5 September", nav_home:'Home', nav_thanks:'Thanks', nav_photos:'Photos', eyebrow:'Our Wedding', heading:'The Story of the Day',
         sel_btn:'↓ SELECT & DOWNLOAD', sel_one:'○ SELECT', sel_on:'✓ SELECTED', sel_hint:'Tap the circle to select, tap the photo to enlarge', sel_hint0:'Tap the photos you want to download', sel_n:'{n} selected · originals, about {s}', sel_dl:'DOWNLOAD', sel_busy:'PREPARING', sel_clear:'CLEAR', sel_done:'CLOSE', sel_max:'You can download up to 100 photos at a time', v_story:'THE STORY', v_all:'ALL PHOTOS', v_moments:'MOMENTS', v_wall:'THE WHOLE WALL', v_favs:'MY FAVOURITES', v_play:'▶ PLAY THE DAY', v_extra:'✦ PHOTOS EXTRA', 
-        n_story:'The day in ten chapters. Tap a photo to see it full screen and download the original.', n_all:'Every photo, chapter by chapter. Tap one to open it, then download the original in full quality.',
+        n_story:'The day in nine chapters. Tap a photo to see it full screen and download the original.', n_all:'Every photo, chapter by chapter. Tap one to open it, then download the original in full quality.',
         n_moments:'Photos taken seconds apart are bundled. Tap a moment to step through it.', n_wall:'The whole day at a glance. Find your moment, then tap to open it.',
         n_favs:'Tap the heart on any photo to keep it here. Your favourites stay on this device.',
         ch_setting:"Landgoed Tespelduyn", ch_ready:"Getting Ready", ch_dress:"The Dress", ch_ceremony:"Husband and Wife", ch_congrats:"Just Married", ch_garden:"Photoshoot", ch_dinner:"Dinner and Quite a Few Drinks", ch_party:"Time to Party :)", ch_cake:"Cutting the Cake", ch_second:"The Tea Ceremony",
@@ -292,9 +304,9 @@ const T = {
         loading:'Loading the photos…', failed:'The photos could not be loaded. Please try again in a moment.',
         photos:'photos', videos:'videos', undated:'More Moments', undated_sub:'time unknown',
         dl:'DOWNLOAD', dl_busy:'DOWNLOADING', q_preview:'PREVIEW', q_loading:'LOADING ORIGINAL', q_original:'ORIGINAL QUALITY', q_video:'VIDEO', locale:'en-GB' },
-  nl: { nav_home:'Home', nav_thanks:'Bedankt', nav_photos:"Foto's", eyebrow:'Onze Bruiloft', heading:'Het Verhaal van de Dag',
+  nl: { n_tea:"De theeceremonie met familie, een week na de bruiloft. Tik op een foto om hem schermvullend te zien en het origineel te downloaden.", ev_wed:"De Bruiloft", ev_wed_d:"29 augustus", ev_tea_d:"5 september", nav_home:'Home', nav_thanks:'Bedankt', nav_photos:"Foto's", eyebrow:'Onze Bruiloft', heading:'Het Verhaal van de Dag',
         sel_btn:'↓ SELECTEER & DOWNLOAD', sel_one:'○ SELECTEER', sel_on:'✓ GESELECTEERD', sel_hint:'Tik op het rondje om te selecteren, op de foto om te vergroten', sel_hint0:"Tik op de foto's die je wilt downloaden", sel_n:'{n} geselecteerd · originelen, ongeveer {s}', sel_dl:'DOWNLOAD', sel_busy:'BEZIG', sel_clear:'WISSEN', sel_done:'SLUITEN', sel_max:"Je kunt maximaal 100 foto's tegelijk downloaden", v_story:'HET VERHAAL', v_all:"ALLE FOTO'S", v_moments:'MOMENTEN', v_wall:'DE HELE WAND', v_favs:'MIJN FAVORIETEN', v_play:'▶ SPEEL DE DAG AF', v_extra:"✦ FOTO'S EXTRA", 
-        n_story:'De dag in tien hoofdstukken. Tik op een foto om hem schermvullend te zien en het origineel te downloaden.', n_all:"Alle foto's, hoofdstuk voor hoofdstuk. Tik op een foto om hem te openen en download het origineel in volle kwaliteit.",
+        n_story:'De dag in negen hoofdstukken. Tik op een foto om hem schermvullend te zien en het origineel te downloaden.', n_all:"Alle foto's, hoofdstuk voor hoofdstuk. Tik op een foto om hem te openen en download het origineel in volle kwaliteit.",
         n_moments:"Foto's die seconden na elkaar zijn gemaakt, zijn gebundeld. Tik op een moment om erdoorheen te bladeren.", n_wall:'De hele dag in één oogopslag. Zoek je moment en tik om het te openen.',
         n_favs:'Tik op het hartje bij een foto om hem hier te bewaren. Je favorieten blijven op dit apparaat.',
         ch_setting:"Landgoed Tespelduyn", ch_ready:"Het Klaarmaken", ch_dress:"De Jurk", ch_ceremony:"Man en Vrouw", ch_congrats:"Net Getrouwd", ch_garden:"Fotoshoot", ch_dinner:"Het Diner en Heel Wat Borrels", ch_party:"Feestje Vieren :)", ch_cake:"De Taart Aansnijden", ch_second:"De Theeceremonie",
@@ -303,9 +315,9 @@ const T = {
         loading:"De foto's worden geladen…", failed:"De foto's konden niet worden geladen. Probeer het zo nog eens.",
         photos:"foto's", videos:"video's", undated:'Meer Momenten', undated_sub:'tijd onbekend',
         dl:'DOWNLOAD', dl_busy:'DOWNLOADEN', q_preview:'VOORBEELD', q_loading:'ORIGINEEL LADEN', q_original:'ORIGINELE KWALITEIT', q_video:'VIDEO', locale:'nl-NL' },
-  it: { nav_home:'Home', nav_thanks:'Grazie', nav_photos:'Foto', eyebrow:'Il Nostro Matrimonio', heading:'La Storia della Giornata',
+  it: { n_tea:"La cerimonia del tè in famiglia, una settimana dopo il matrimonio. Tocca una foto per vederla a schermo intero e scaricare l'originale.", ev_wed:"Il Matrimonio", ev_wed_d:"29 agosto", ev_tea_d:"5 settembre", nav_home:'Home', nav_thanks:'Grazie', nav_photos:'Foto', eyebrow:'Il Nostro Matrimonio', heading:'La Storia della Giornata',
         sel_btn:'↓ SELEZIONA E SCARICA', sel_one:'○ SELEZIONA', sel_on:'✓ SELEZIONATA', sel_hint:'Tocca il cerchio per selezionare, la foto per ingrandire', sel_hint0:'Tocca le foto che vuoi scaricare', sel_n:'{n} selezionate · originali, circa {s}', sel_dl:'SCARICA', sel_busy:'PREPARAZIONE', sel_clear:'SVUOTA', sel_done:'CHIUDI', sel_max:'Puoi scaricare fino a 100 foto alla volta', v_story:'LA STORIA', v_all:'TUTTE LE FOTO', v_moments:'MOMENTI', v_wall:'TUTTA LA PARETE', v_favs:'I MIEI PREFERITI', v_play:'▶ RIVIVI LA GIORNATA', v_extra:'✦ FOTO EXTRA', 
-        n_story:"La giornata in dieci capitoli. Tocca una foto per vederla a tutto schermo e scaricare l'originale.", n_all:"Tutte le foto, capitolo per capitolo. Tocca una foto per aprirla e scarica l'originale in piena qualità.",
+        n_story:"La giornata in nove capitoli. Tocca una foto per vederla a tutto schermo e scaricare l'originale.", n_all:"Tutte le foto, capitolo per capitolo. Tocca una foto per aprirla e scarica l'originale in piena qualità.",
         n_moments:'Le foto scattate a pochi secondi di distanza sono raggruppate. Tocca un momento per sfogliarlo.', n_wall:"Tutta la giornata in un colpo d'occhio. Trova il tuo momento e tocca per aprirlo.",
         n_favs:'Tocca il cuore su una foto per conservarla qui. I preferiti restano su questo dispositivo.',
         ch_setting:"Landgoed Tespelduyn", ch_ready:"Ci Si Prepara", ch_dress:"L'Abito", ch_ceremony:"Marito e Moglie", ch_congrats:"Oggi Sposi", ch_garden:"Servizio Fotografico", ch_dinner:"La Cena e Parecchi Brindisi", ch_party:"Si Fa Festa :)", ch_cake:"Il Taglio della Torta", ch_second:"La Cerimonia del Tè",
@@ -314,9 +326,9 @@ const T = {
         loading:'Caricamento delle foto…', failed:'Impossibile caricare le foto. Riprova tra un momento.',
         photos:'foto', videos:'video', undated:'Altri Momenti', undated_sub:'orario sconosciuto',
         dl:'SCARICA', dl_busy:'SCARICAMENTO', q_preview:'ANTEPRIMA', q_loading:'CARICO ORIGINALE', q_original:'QUALITÀ ORIGINALE', q_video:'VIDEO', locale:'it-IT' },
-  vi: { nav_home:'Trang chủ', nav_thanks:'Cảm ơn', nav_photos:'Ảnh', eyebrow:'Đám Cưới Của Chúng Tôi', heading:'Câu Chuyện Ngày Cưới',
+  vi: { n_tea:"Lễ trà cùng gia đình, một tuần sau đám cưới. Chạm vào ảnh để xem toàn màn hình và tải bản gốc.", ev_wed:"Đám Cưới", ev_wed_d:"29 tháng 8", ev_tea_d:"5 tháng 9", nav_home:'Trang chủ', nav_thanks:'Cảm ơn', nav_photos:'Ảnh', eyebrow:'Đám Cưới Của Chúng Tôi', heading:'Câu Chuyện Ngày Cưới',
         sel_btn:'↓ CHỌN & TẢI VỀ', sel_one:'○ CHỌN', sel_on:'✓ ĐÃ CHỌN', sel_hint:'Chạm vào vòng tròn để chọn, chạm vào ảnh để phóng to', sel_hint0:'Chạm vào những ảnh bạn muốn tải về', sel_n:'Đã chọn {n} · bản gốc, khoảng {s}', sel_dl:'TẢI VỀ', sel_busy:'ĐANG CHUẨN BỊ', sel_clear:'XÓA', sel_done:'ĐÓNG', sel_max:'Mỗi lần tải tối đa 100 ảnh', v_story:'CÂU CHUYỆN', v_all:'TẤT CẢ ẢNH', v_moments:'KHOẢNH KHẮC', v_wall:'TOÀN CẢNH', v_favs:'ẢNH YÊU THÍCH', v_play:'▶ PHÁT LẠI NGÀY CƯỚI', v_extra:'✦ ẢNH ĐẶC BIỆT', 
-        n_story:'Ngày cưới qua mười chương. Chạm vào ảnh để xem toàn màn hình và tải bản gốc.', n_all:'Tất cả ảnh, theo từng chương. Chạm vào ảnh để mở, rồi tải bản gốc với chất lượng đầy đủ.',
+        n_story:'Ngày cưới qua chín chương. Chạm vào ảnh để xem toàn màn hình và tải bản gốc.', n_all:'Tất cả ảnh, theo từng chương. Chạm vào ảnh để mở, rồi tải bản gốc với chất lượng đầy đủ.',
         n_moments:'Những ảnh chụp cách nhau vài giây được gom lại. Chạm vào một khoảnh khắc để xem lần lượt.', n_wall:'Cả ngày trong một cái nhìn. Tìm khoảnh khắc của bạn rồi chạm để mở.',
         n_favs:'Chạm vào trái tim trên ảnh để lưu vào đây. Ảnh yêu thích được lưu trên thiết bị này.',
         ch_setting:"Landgoed Tespelduyn", ch_ready:"Sửa Soạn", ch_dress:"Chiếc Váy", ch_ceremony:"Nên Vợ Nên Chồng", ch_congrats:"Vừa Mới Cưới", ch_garden:"Chụp Ảnh", ch_dinner:"Tiệc Tối và Rất Nhiều Ly Rượu", ch_party:"Mở Tiệc Thôi :)", ch_cake:"Cắt Bánh Cưới", ch_second:"Lễ Trà",
@@ -366,6 +378,9 @@ const hasTime = it => !!it.ts && it.ts.length > 10;      // a few forwarded file
 
 /* story.json: { chapters:[ { k, r:[[from,to],...] time ranges, o: opening photo id, p:[photo ids] } ], closer:{ id:1 } photos with a real-size detail in z/<id>.jpg } */
 let STORY = { chapters: [], closer: {} }, VIEW = 'story', NAV = null, STORYNAV = [], STACK = [];
+/* two celebrations: the wedding (default) and the tea ceremony, each with its own story and archive */
+let EV = 'wedding';
+const TEA = 'second', inEv = it => (it.c === TEA) === (EV === 'tea'), evNav = () => ITEMS.map((it, i) => inEv(it) ? i : -1).filter(i => i >= 0);
 const byId = new Map();
 /* A chapter name ending in ":)" gets a quiet link on the smiley (a hidden page for the party people). */
 function fillName(el, name) {
@@ -420,9 +435,12 @@ document.getElementById('selClear').addEventListener('click', () => { SEL.clear(
 document.getElementById('selDl').addEventListener('click', () => downloadZip(ITEMS.filter(it => SEL.has(it.id) && !it.x), document.getElementById('selDl')));
 function render() {
   const t = T[lang];
-  const nP = ITEMS.filter(i => i.k === 'p').length, nV = ITEMS.length - nP;
+  const mine = ITEMS.filter(inEv), nP = mine.filter(i => i.k === 'p').length, nV = mine.length - nP;
+  document.querySelectorAll('#evs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ev === EV ? 'true' : 'false'));
+  document.querySelector('.head .section-title').textContent = EV === 'tea' ? t.ch_second : t.heading;
+  document.querySelector('.head .section-label').textContent = EV === 'tea' ? t.ev_tea_d : t.eyebrow;
   document.getElementById('count').textContent = nP + ' ' + t.photos.toUpperCase() + (nV ? '  ·  ' + nV + ' ' + t.videos.toUpperCase() : '');
-  document.getElementById('note').textContent = t['n_' + VIEW];
+  document.getElementById('note').textContent = EV === 'tea' && VIEW === 'story' ? t.n_tea : t['n_' + VIEW];
   document.body.dataset.view = VIEW;
   document.querySelectorAll('#views button[data-v]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === VIEW ? 'true' : 'false'));
   if (VIEW === 'story') renderStory(); else renderGrid();
@@ -443,10 +461,10 @@ function renderStory() {
     const it = ITEMS[i], a = mk('aside', 'closer'), im = mk('img'); im.src = 'z/' + it.id + '.jpg'; im.alt = ''; im.loading = 'lazy'; im.width = 900; im.height = 600;
     const d = mk('div'); const own = STORY.closer[it.id]; d.appendChild(mk('p', '', own && own[lang] ? own[lang] : t.closer_txt)); if (own && own.b && own.b[lang]) d.appendChild(mk('p', 'cb', own.b[lang])); a.appendChild(im); a.appendChild(d); return a;
   };
-  STORY.chapters.forEach((c, n) => {
+  STORY.chapters.filter(c => (c.k === TEA) === (EV === 'tea')).forEach((c, n) => {
     const oi = byId.get(c.o); if (oi == null) return;
     const o = ITEMS[oi], sec = mk('section', 's-ch' + (o.w < o.h ? ' port' : '')); sec.id = 's-' + c.k;
-    const num = t.chapter + ' ' + (n + 1), name = t['ch_' + c.k];
+    const num = EV === 'tea' ? t.ev_tea_d : t.chapter + ' ' + (n + 1), name = t['ch_' + c.k];
     const side = mk('div', 's-side'); side.appendChild(mk('span', '', num)); side.appendChild(fillName(mk('h2', '', ''), name)); sec.appendChild(side);
     const op = photo(oi, 's-open', n === 0), ti = mk('div', 's-title'); ti.appendChild(mk('span', '', num)); ti.appendChild(fillName(mk('h2', '', ''), name)); op.appendChild(ti); sec.appendChild(op);
     const body = mk('div', 's-body'); sec.appendChild(body);
@@ -491,6 +509,7 @@ function renderGrid() {
     frag.appendChild(barEl);
   }
   ITEMS.forEach((it, i) => {
+    if (!inEv(it)) return;
     if (VIEW === 'favs' && !FAVS.has(it.id)) return;
     if (VIEW === 'moments' && STACK[i] !== i) return;
     const d = it.ts ? it.ts.slice(0, 10) : 'undated', h = hasTime(it) ? it.ts.slice(11, 13) : '';
@@ -544,6 +563,14 @@ function setView(v, target) {
   const el = target && document.getElementById(target);
   if (el) window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + scrollY - off - 8) }); else if (scrollY > tl.offsetTop - 260) window.scrollTo({ top: Math.max(0, tl.offsetTop - bar.offsetHeight - document.getElementById('stick').offsetHeight) });
 }
+function setEv(ev) {
+  if (ev === EV) return;
+  EV = ev; try { sessionStorage.setItem('weddingEv', ev); } catch (_) {}
+  try { history.replaceState(null, '', ev === 'tea' ? '#tea' : location.pathname + location.search); } catch (_) {}
+  render();
+  if (scrollY > tl.offsetTop - 260) window.scrollTo({ top: Math.max(0, document.getElementById('evs').getBoundingClientRect().top + scrollY - bar.offsetHeight - 20) });
+}
+document.getElementById('evs').addEventListener('click', e => { const b = e.target.closest('button[data-ev]'); if (b) setEv(b.dataset.ev); });
 document.getElementById('views').addEventListener('click', e => { const b = e.target.closest('button[data-v]'); if (b) { if (SELECTING && b.dataset.v !== 'all') { SELECTING = false; } setView(b.dataset.v); } });
 function fmtDur(s) { s = Math.round(s); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 tl.addEventListener('click', e => {
@@ -552,7 +579,7 @@ tl.addEventListener('click', e => {
   if (e.target.closest('#favClear')) { FAVS.clear(); saveFavs(); render(); return; }
   const b = e.target.closest('[data-i]'); if (!b) return;
   if (SELECTING && VIEW === 'all' && e.target.closest('.ck')) { toggleSel(+b.dataset.i); return; }
-  NAV = VIEW === 'story' ? STORYNAV : VIEW === 'favs' ? ITEMS.map((it, i) => FAVS.has(it.id) ? i : -1).filter(i => i >= 0) : null;
+  NAV = VIEW === 'story' ? STORYNAV : VIEW === 'favs' ? ITEMS.map((it, i) => FAVS.has(it.id) && inEv(it) ? i : -1).filter(i => i >= 0) : evNav();
   openViewer(+b.dataset.i);
 });
 
@@ -853,7 +880,7 @@ async function downloadZip(list, btn) {
 
 /* ── START ────────────────────────────── */
 lang = detectLang(); setLang(lang, true);
-Promise.all([fetch('manifest.json').then(r => { if (!r.ok) throw 0; return r.json(); }), fetch('story.json').then(r => r.ok ? r.json() : null).catch(() => null)]).then(([m, st]) => {
+Promise.all([fetch('manifest.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.json(); }), fetch('story.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)]).then(([m, st]) => {
   ITEMS = m.items; if (m.base) BASE = m.base;
   if (st && st.chapters && st.chapters.length) STORY = st;
   /* the archive follows the chapters of the story, each in the order it was taken; photos outside a chapter come last */
@@ -863,6 +890,8 @@ Promise.all([fetch('manifest.json').then(r => { if (!r.ok) throw 0; return r.jso
   ITEMS.forEach((it, i) => byId.set(it.id, i)); buildStacks(); saveFavs();
   if (!STORY.chapters.length) document.querySelector('#views [data-v="story"]').hidden = document.getElementById('playBtn').hidden = true;
   try { const v = sessionStorage.getItem('weddingView'); if (v === 'story' || v === 'all') VIEW = v; } catch (_) {}
+  try { if (location.hash === '#tea' || sessionStorage.getItem('weddingEv') === 'tea') EV = 'tea'; } catch (_) {}
+  { const h = location.hash.slice(1), k = h ? ITEMS.findIndex(x => x.id === h) : -1; if (k >= 0) EV = ITEMS[k].c === TEA ? 'tea' : 'wedding'; }
   if (!STORY.chapters.length && VIEW === 'story') VIEW = 'all';
   render();
   const id = location.hash.slice(1), i = id ? ITEMS.findIndex(x => x.id === id) : -1;
