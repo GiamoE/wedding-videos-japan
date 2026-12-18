@@ -26,7 +26,6 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 400 19px/1.55 
 .bar { position: fixed; top: 0; left: 0; right: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 10px;
   padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
   background: linear-gradient(rgba(5,4,7,.85), rgba(5,4,7,0)); transition: background 1.6s var(--soft); }
-body.house .bar { background: linear-gradient(rgba(36,24,15,.9), rgba(36,24,15,0)); }
 .bar a, .music-btn { font: 500 11px/1 Cinzel, serif; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); text-decoration: none;
   border: 1px solid rgba(217,174,82,.35); background: rgba(5,4,7,.4); padding: 10px 14px; transition: color .4s, border-color .4s, background .4s; }
 .bar a:hover, .music-btn:hover, .music-btn.playing { color: var(--ink); border-color: var(--gold); }
@@ -81,16 +80,12 @@ body.waiting .tap { display: block; }
 .floor-btn.on { pointer-events: auto; }
 .floor-btn:hover, .floor-btn:focus-visible { background: var(--gold); color: #050407; }
 @media (max-width: 759px) { .floor-btn { bottom: 62px; } .act-note:has(+ .floor-btn) { bottom: 116px; } }
-.fin-kick { position: absolute; left: 0; right: 0; top: calc(var(--lb, 0px) + 9svh); margin: 0; text-align: center; font: 500 11px/1 Cinzel, serif; letter-spacing: .4em; text-transform: uppercase; color: var(--gold); opacity: 0; pointer-events: none; }
 .act-note b { display: block; font: 500 10.5px/1 Cinzel, serif; letter-spacing: .34em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
-.end-copy { position: absolute; left: 0; right: 0; bottom: 14svh; text-align: center; padding: 0 22px; margin: 0; font: italic 400 clamp(21px, 2.8vw, 30px)/1.4 'Cormorant Garamond', serif; color: #F6E7CF; opacity: 0; pointer-events: none; }
-.end-copy b { display: block; font: 500 11px/1 Cinzel, serif; letter-spacing: .38em; color: var(--gold); margin-bottom: 14px; font-style: normal; }
 .film-stage { touch-action: pan-y; }
 
 /* the timecode of the night, with the four beats of the bar */
 .night { position: fixed; z-index: 12; left: max(18px, env(safe-area-inset-left)); right: max(18px, env(safe-area-inset-right)); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 16px; pointer-events: none; opacity: 0; transform: translateY(8px); transition: opacity 1.2s var(--soft), transform 1.2s var(--out); }
 body.in-film .night { opacity: 1; transform: none; }
-body.house .night { opacity: 0; }
 .clock { font: 500 15px/1 Cinzel, serif; letter-spacing: .16em; color: var(--ink); min-width: 4.2em; }
 .dots { display: flex; gap: 7px; }
 .dots i { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); opacity: .18; }
@@ -99,9 +94,6 @@ body.house .night { opacity: 0; }
 @media (min-width: 760px) { .night { bottom: calc((var(--lb, 0px) - 15px) / 2); } }
 
 .calm-only { display: none; }
-.end { position: relative; z-index: 2; text-align: center; padding: 8vh 22px 20vh; background: var(--house); }
-.end p { font-style: italic; font-size: clamp(22px, 3vw, 30px); margin: 0 0 30px; color: #F6E7CF; }
-.end a { font: 500 11px/1 Cinzel, serif; letter-spacing: .22em; text-transform: uppercase; color: var(--gold); text-decoration: none; border: 1px solid var(--gold); padding: 15px 22px; }
 
 /* === captions beside the photos: letters ignite on the beat, a laser line draws, the words rise === */
 .cap { position: absolute; z-index: 4; width: 330px; pointer-events: none; opacity: 0; transition: opacity .7s var(--soft); --glow: hsla(300,100%,66%,.55); --glow2: hsla(190,100%,60%,.35); }
@@ -111,7 +103,7 @@ body.house .night { opacity: 0; }
 .cap.h { left: 0; right: 0; width: auto; top: auto; bottom: max(9svh, 56px); text-align: center; padding: 26px 22px 24px; isolation: isolate; }
 .cap.h::before { content: ""; position: absolute; z-index: -1; left: 4%; right: 4%; top: -70px; bottom: -70px; background: radial-gradient(closest-side, rgba(5,4,7,.84), rgba(5,4,7,.6) 50%, rgba(5,4,7,0)); pointer-events: none; }
 .cap.h .cap-l { width: min(62%, 320px); margin: 10px auto 10px; transform-origin: 50% 50%; background: linear-gradient(90deg, transparent, var(--glow), var(--glow2), transparent); }
-.cap.h .cap-d { font-size: clamp(19px, 1.6vw, 22px); line-height: 1.4; max-width: 34ch; margin: 0 auto; color: #F6EEF9; }
+.cap.h .cap-d, .cap.h.nt .cap-d { font-size: clamp(19px, 1.6vw, 22px); line-height: 1.4; max-width: 34ch; margin: 0 auto; color: #F6EEF9; }
 .cap-t { margin: 0; font: 600 clamp(19px, 1.85vw, 27px)/1.18 Cinzel, serif; letter-spacing: .08em; text-transform: uppercase; color: #FBF4FF; }
 .cap-t .cw { display: inline-block; white-space: nowrap; }
 .cap-t .c { display: inline-block; opacity: 0; }
@@ -126,7 +118,10 @@ body.house .night { opacity: 0; }
 .cap.u .cap-l { width: 62%; margin: 9px auto 8px; transform-origin: 50% 50%; background: linear-gradient(90deg, transparent, var(--glow), var(--glow2), transparent); }
 .cap.lit .cap-l { transform: scaleX(1); }
 .cap-d { margin: 0; font: italic 400 clamp(16px, 1.3vw, 19px)/1.45 'Cormorant Garamond', serif; color: rgba(243,233,247,.88); text-shadow: 0 0 12px #050407, 0 0 24px #050407; }
+/* a caption with only words and no title: the words carry it, so they are larger and brighter */
+.cap.nt .cap-d { font-size: clamp(20px, 1.75vw, 25px); line-height: 1.38; color: #F6EEF9; }
 .cap.u .cap-d { font-size: 15.5px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.cap.u.nt .cap-d { font-size: 18px; color: #F6EEF9; }
 .cap-d .cd { display: inline-block; opacity: 0; }
 .cap.lit .cap-d .cd { animation: rise .9s var(--out) both; }
 /* once it has played, the same look without animation layers (they would clip the glow into boxes) */
@@ -151,7 +146,6 @@ body.house .night { opacity: 0; }
 .ride-play::before { content: ""; width: 0; height: 0; border-left: 11px solid currentColor; border-top: 7px solid transparent; border-bottom: 7px solid transparent; }
 .ride-play:hover, .ride-play:focus-visible { background: var(--gold); color: #050407; }
 .ride.still .ride-play { display: inline-flex; }
-.ride-tail { height: 40svh; background: linear-gradient(#050407, var(--house)); }
 @media (max-width: 759px) { .ride-screen { width: 100vw; } }
 body.calm .ride-stage { padding: 12vh 0 6vh; }
 body.calm .ride-screen { clip-path: none; width: min(92vw, 900px); }
@@ -172,7 +166,7 @@ body.calm .calm-grid { display: grid; }
 body.calm .act-head { position: static; transform: none; padding: 16vh 6vw 6vh; }
 body.calm .act-n, body.calm .act-time { opacity: 1; transition: none; }
 body.calm .w > span { transform: none; transition: none; }
-body.calm .act-note, body.calm .end-copy, body.calm .floor-btn, body.calm .fin-kick { display: none; }
+body.calm .act-note, body.calm .floor-btn { display: none; }
 body.calm .tap { animation: none; }
 .calm-hero { position: absolute; inset: 0; overflow: hidden; }
 .calm-hero img { width: 100%; height: 100%; object-fit: cover; filter: brightness(.5) saturate(.85); }
@@ -181,8 +175,6 @@ body.calm .tap { animation: none; }
 .calm-grid figure { margin: 0; }
 .calm-grid img { width: 100%; height: auto; display: block; box-shadow: 0 30px 70px -40px rgba(196,40,120,.6); }
 .calm-grid figcaption { margin-top: 10px; font: 500 10.5px/1 Cinzel, serif; letter-spacing: .3em; color: rgba(243,233,247,.55); }
-.calm-end { text-align: center; padding: 12vh 22px 4vh; background: linear-gradient(var(--bg), var(--house)); }
-.calm-end p { margin: 0; font: 400 clamp(36px, 8vw, 80px)/1 Cinzel, serif; letter-spacing: .08em; color: #F6E7CF; }
 </style>
 </head>
 <body>
@@ -222,10 +214,6 @@ body.calm .tap { animation: none; }
   <span class="line"><i id="night-line"></i></span>
 </div>
 
-<footer class="end">
-  <p>See you on the dance floor.</p>
-  <a href="../photos/index.html">Back to all the photos</a>
-</footer>
 
 <script>
 (function () {
@@ -241,7 +229,7 @@ var ACTS = [
   { n: 'III', t: 'Lights down', a: 7, b: 10 },
   { n: 'IV', t: 'Peak time', a: 10, b: 17, wall: true },
   { n: 'V', t: 'Close to midnight', a: 17, b: 20 },
-  { n: 'VI', t: 'Until the lights came on', a: 20, b: 22, end: true }
+  { n: 'VI', t: 'Until the lights came on', a: 20, b: 22 }
 ];
 
 /* captions the owner writes per photo, keyed by the photo's id (P[i][0]): { title: '...', text: '...' }. Empty until they are written */
@@ -268,7 +256,7 @@ function makeCap(i) {
   }
   /* for screen readers, the caption as plain text */
   var sr = el('p', 'sr', (c.title ? c.title + '. ' : '') + (c.text || '')); sr.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)';
-  return { i: i, el: box, sr: sr, letters: letters, words: words, line: line, on: false, lit: false, box: null, off: 0 };
+  return { i: i, el: box, sr: sr, letters: letters, words: words, line: line, on: false, lit: false, box: null, off: 0, nt: !c.title };
 }
 function calmCap(i, into) {
   var c = capFor(i); if (!c) return;
@@ -351,14 +339,18 @@ var MUS = (function () {
 
   /* the analyser, made on a real tap or click so the browser never mutes the song; only a refinement here */
   /* audio output delay: measured from the AudioContext once there is one; until then a typical 25 ms */
-  var ac = null, an = null, buf = null, latency = 0.025;
+  var ac = null, an = null, buf = null, latency = 0.025, els = [audio];
+  /* every music element gets its own gain, so the crossfade between the songs runs on the audio clock (and works where
+     element volume is fixed, as on iOS) */
+  function route(e) { if (!ac || e.__g) return; try { var sN = ac.createMediaElementSource(e), g = ac.createGain(); sN.connect(g); g.connect(an); e.__g = g; } catch (_) {} }
   function hook() {
     if (an) return;
     try {
       var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      ac = new AC(); var srcN = ac.createMediaElementSource(audio);
+      ac = new AC();
       an = ac.createAnalyser(); an.fftSize = 1024; an.smoothingTimeConstant = .6;
-      srcN.connect(an); an.connect(ac.destination); buf = new Uint8Array(an.frequencyBinCount);
+      an.connect(ac.destination); buf = new Uint8Array(an.frequencyBinCount);
+      els.forEach(route);
       if (ac.state === 'suspended') ac.resume();
     } catch (_) { an = null; }
   }
@@ -413,6 +405,7 @@ var MUS = (function () {
     nextDrop: -1, house: 0, beatE: 0
   };
   var energyS = { x: .26, v: 0 }, onS = { x: 0, v: 0 }, idleT = 0, ltT = 0, live = 0;
+  var trackWas = -1, hueWas = [300, 262], hueFrom = [0, 0], hueAt = 0;
   function update(now, dt) {
     var m = maps[audio.currentSrc && audio.currentSrc.indexOf('music2') >= 0 ? 1 : 0];
     var playing = !audio.paused && !audio.ended && audio.readyState >= 2 && !!m;
@@ -455,6 +448,9 @@ var MUS = (function () {
       var A = PAL[(pi + off) % PAL.length], hA = A[0], hB = A[1];
       if (pi + 1 < pb.length && t > pb[pi + 1] - lead) { var N2 = PAL[(pi + 1 + off) % PAL.length], pw = smooth(clamp((t - (pb[pi + 1] - lead)) / lead)); hA = hueMix(A[0], N2[0], pw); hB = hueMix(A[1], N2[1], pw); }
       S.hueA = hA; S.hueB = hB; S.phrase = pi;
+      if (S.track !== trackWas) { if (trackWas >= 0) { hueFrom = [hueWas[0], hueWas[1]]; hueAt = now; } trackWas = S.track; }
+      if (hueAt) { var hk = (now - hueAt) / (2000 * m.period); if (hk >= 1) hueAt = 0; else { var hs = smooth(hk); S.hueA = hueMix(hueFrom[0], S.hueA, hs); S.hueB = hueMix(hueFrom[1], S.hueB, hs); } }
+      hueWas[0] = S.hueA; hueWas[1] = S.hueB;
       /* the beat as a soft pulse: a 50 ms rise that peaks on the beat, a quarter-second release */
       var before = (1 - S.beatPh) * m.period, after = S.beatPh * m.period;
       S.beatE = before < 0.05 ? smooth(1 - before / 0.05) : Math.exp(-after / 0.25);
@@ -472,7 +468,15 @@ var MUS = (function () {
     S.energy = clamp(energyS.x, 0, 1.1);
     return S;
   }
-  return { S: S, update: update, maps: maps, audio: audio, mediaTime: mediaTime, get an() { return an; }, get ac() { return ac; } };
+  /* the music block hands over the lead when one song crossfades into the next; the visuals follow the lead's clock and map */
+  window.raveAudio = {
+    maps: maps,
+    add: function (e) { if (els.indexOf(e) < 0) { els.push(e); route(e); } },
+    lead: function (e) { audio = e; },
+    gain: function (e) { return e.__g || null; },
+    ctx: function () { return ac; }
+  };
+  return { S: S, update: update, maps: maps, get audio() { return audio; }, mediaTime: mediaTime, get an() { return an; }, get ac() { return ac; } };
 })();
 
 /* ===================================================== the film ===================================================== */
@@ -486,7 +490,7 @@ $('hint').firstChild.nodeValue = calm ? 'Scroll through the night' : fine ? 'Mov
 
 var acts = ACTS.map(function (A, ai) {
   var N = A.b - A.a;
-  var U = A.wall ? N + 0.75 + 2.5 : A.end ? N + 0.75 + 3.9 : N + 1.1;
+  var U = A.wall ? N + 0.75 + 2.5 : N + 1.1;
   var sec = el('section', 'track act'); sec.style.height = 'calc(var(--sv) * ' + Math.round((U + 1) * 100) + ')';
   var stage = el('div', 'stage film-stage');
   var head = el('div', 'act-head');
@@ -497,15 +501,10 @@ var acts = ACTS.map(function (A, ai) {
   head.appendChild(h2);
   head.appendChild(el('p', 'act-time', t0 === t1 ? t0 : t0 + ' to ' + t1));
   stage.appendChild(head);
-  var note = null, endCopy = null;
-  var floorBtn = null, finKick = null;
+  var note = null, floorBtn = null;
   if (A.wall) {
     note = el('p', 'act-note'); note.innerHTML = '<b>The floor</b>Every tile is a photo of the night, and together they make the group.<br>' + (fine ? 'Move over the floor, click and your light lands on the beat.' : 'Touch the floor and your light lands on the beat.'); stage.appendChild(note);
     floorBtn = el('button', 'floor-btn', 'Light the whole floor'); floorBtn.type = 'button'; floorBtn.setAttribute('aria-pressed', 'false'); stage.appendChild(floorBtn);
-  }
-  if (A.end) {
-    finKick = el('p', 'fin-kick', 'Last call \u00b7 ' + t1); finKick.setAttribute('aria-hidden', 'true'); stage.appendChild(finKick);
-    endCopy = el('p', 'end-copy'); endCopy.innerHTML = '<b>' + t1 + '</b>Thank you for dancing until the very end.'; stage.appendChild(endCopy);
   }
   var caps = [];
   for (var ci = A.a; ci < A.b; ci++) { var cp = calm ? null : makeCap(ci); if (cp) { stage.appendChild(cp.el); stage.appendChild(cp.sr); } caps.push(cp); }
@@ -514,9 +513,8 @@ var acts = ACTS.map(function (A, ai) {
   var grid = el('div', 'calm-grid calm-only');
   for (var i = A.a; i < A.b; i++) { var f = el('figure'), im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.width = P[i][1]; im.height = P[i][2]; if (calm) im.src = src(i); f.appendChild(im); var fc = el('figcaption', null, P[i][3]); calmCap(i, fc); f.appendChild(fc); grid.appendChild(f); }
   sec.appendChild(grid);
-  if (A.end) { var ce = el('div', 'calm-end calm-only'); ce.appendChild(el('p', null, 'Lights on')); sec.appendChild(ce); }
   main.appendChild(sec);
-  return { A: A, ai: ai, N: N, U: U, el: sec, stage: stage, head: head, note: note, endCopy: endCopy, floorBtn: floorBtn, caps: caps, finKick: finKick, lastKick: -1, p: -1, top: 0, h: 0, inFlag: false, lastHead: -1, lastNote: -1, lastEnd: -1 };
+  return { A: A, ai: ai, N: N, U: U, el: sec, stage: stage, head: head, note: note, floorBtn: floorBtn, caps: caps, p: -1, top: 0, h: 0, inFlag: false, lastHead: -1, lastNote: -1, lastEnd: -1 };
 });
 /* the hero photo may have a caption too: it shows once the light has opened the whole photo */
 var heroCap = calm ? null : makeCap(0);
@@ -524,15 +522,15 @@ if (heroCap) { heroStage.appendChild(heroCap.el); heroStage.appendChild(heroCap.
 if (calm && capFor(0)) { var hc0 = el('div', 'calm-cap'); calmCap(0, hc0); heroCopy.appendChild(hc0); }
 
 /* ===================================================== the ride home =====================================================
-   The last scene, after LIGHTS ON: the warm house light goes back to night, a cinema screen opens from a thin line of light
-   and the drive home plays, muted, while the music goes on. Calm and reduced motion: the still frame with a play button */
+   The last scene, straight after the last act: a cinema screen opens from a thin line of light and the drive home plays,
+   muted and looping, while the music goes on. It is the end of the page. Calm and reduced motion: the still frame with a play button */
 var RIDE = (function () {
   var sec = el('section', 'track ride' + (calm ? ' still' : '')); sec.id = 'ride';
   if (!calm) sec.style.height = 'calc(var(--sv) * 300)';
   var stage = el('div', 'stage ride-stage');
   var screen = el('div', 'ride-screen'); screen.setAttribute('role', 'img'); screen.setAttribute('aria-label', 'The drive home at night, seen from the car');
   var v = document.createElement('video');
-  v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+  v.muted = true; v.defaultMuted = true; v.loop = true; v.setAttribute('loop', ''); v.setAttribute('muted', ''); v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
   v.preload = calm ? 'none' : 'metadata'; v.poster = './final-poster.jpg'; v.disablePictureInPicture = true; v.setAttribute('disableremoteplayback', '');
   v.src = './final.mp4';
   screen.appendChild(v);
@@ -548,19 +546,16 @@ var RIDE = (function () {
   stage.appendChild(line);
   sec.appendChild(stage);
   main.appendChild(sec);
-  var tail = el('div', 'ride-tail'); tail.setAttribute('aria-hidden', 'true'); main.appendChild(tail);
   /* film grain: one small noise tile, made once */
   (function () { var n = mk(128, 128), x = n.getContext('2d'), d = x.createImageData(128, 128); for (var k = 0; k < d.data.length; k += 4) { var g = Math.random() * 255 | 0; d.data[k] = d.data[k + 1] = d.data[k + 2] = g; d.data[k + 3] = 255; } x.putImageData(d, 0, 0); grain.style.backgroundImage = 'url(' + n.toDataURL() + ')'; })();
-  play.addEventListener('click', function () { if (v.ended) v.currentTime = 0; var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); sec.classList.remove('still'); });
-  v.addEventListener('ended', function () { if (calm) { play.textContent = 'Play it again'; sec.classList.add('still'); } });
+  play.addEventListener('click', function () { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); sec.classList.remove('still'); });
   if (calm) return { sec: sec };
 
-  var api = { sec: sec, video: v, night: 0 };
-  var want = false, lastK = { bg: -1, open: -1, line: -1, dim: -1 }, ticking = false, near = false;
-  var mix = function (t) { return 'rgb(' + Math.round(lerp(36, 5, t)) + ',' + Math.round(lerp(24, 4, t)) + ',' + Math.round(lerp(15, 7, t)) + ')'; };
+  var api = { sec: sec, video: v };
+  var want = false, lastK = { open: -1, line: -1 }, ticking = false, near = false;
   function setPlay(on) {
     if (on === want) return; want = on;
-    if (on) { if (v.ended) return; var pr = v.play(); if (pr && pr.catch) pr.catch(function () { want = false; }); }
+    if (on) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () { want = false; }); }
     else if (!v.paused) v.pause();
   }
   function update() {
@@ -569,9 +564,7 @@ var RIDE = (function () {
     if (!near && r.top < innerHeight * 2.5) { near = true; v.preload = 'auto'; }
     var vis = r.bottom > 0 && r.top < innerHeight;
     var p = clamp(-r.top / travel);
-    if (!vis) { api.night = 0; setPlay(false); if (r.top > 0 && v.ended) v.currentTime = 0; return; }
-    /* the house light goes back to night */
-    var bg = smooth(seg(p, 0, 0.14)); api.night = r.bottom > innerHeight * 0.5 ? bg : 0; if (Math.abs(bg - lastK.bg) > 0.003) { lastK.bg = bg; stage.style.backgroundColor = mix(bg); }
+    if (!vis) { setPlay(false); return; }
     /* the screen opens from a line of light */
     var open = inOutCubic(seg(p, 0.08, 0.32));
     if (Math.abs(open - lastK.open) > 0.001) {
@@ -582,10 +575,7 @@ var RIDE = (function () {
       slit.style.opacity = (Math.sin(Math.PI * clamp(open * 1.6)) * 0.9 * (open > 0 ? 1 : seg(p, 0.03, 0.08))).toFixed(3);
     }
     var ln = smooth(seg(p, 0.44, 0.6)); if (Math.abs(ln - lastK.line) > 0.003) { lastK.line = ln; line.style.opacity = ln.toFixed(3); line.style.transform = 'translateY(' + ((1 - ln) * 14).toFixed(1) + 'px)'; }
-    /* at the very end the screen dims into the dark before the page ends */
-    var dim = 1 - 0.55 * smooth(seg(p, 0.88, 1)); if (Math.abs(dim - lastK.dim) > 0.003) { lastK.dim = dim; screen.style.opacity = dim.toFixed(3); }
     setPlay(open > 0.55);
-    if (p <= 0.02 && v.ended) { v.currentTime = 0; }
   }
   function req() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
   addEventListener('scroll', req, { passive: true }); addEventListener('resize', req, { passive: true });
@@ -633,7 +623,7 @@ if (!calm) (function () {
     var sy = scrollY;
     tracks.forEach(function (t) { var r = t.el.getBoundingClientRect(); t.top = r.top + sy; t.h = t.el.offsetHeight; t.travel = Math.max(1, t.h - vh); });
     filmTop = acts[0].top; filmEnd = acts[acts.length - 1].top + acts[acts.length - 1].travel;
-    heroMeasure(); FL.built = false; endMeasure();
+    heroMeasure(); FL.built = false;
   }
 
   /* ======================= the visitor's own light, and taps that land on the beat ======================= */
@@ -915,8 +905,8 @@ if (!calm) (function () {
 
   /* ---------- captions: placed in the margin beside the print (desktop) or under it (phone); started on the 16th-note grid ---------- */
   function capPlace(c, r, side) {
-    if (side === 'h') { var hs = c.el.style; c.el.className = 'cap h'; hs.left = hs.top = hs.width = ''; c.box = [c.el.offsetLeft, c.el.offsetTop, c.el.offsetWidth, c.el.offsetHeight]; return; }
-    var x = r[0] / scale, y = r[1] / scale, w = r[2] / scale, h = r[3] / scale, gap = 44, st = c.el.style, cls = 'cap';
+    if (side === 'h') { var hs = c.el.style; c.el.className = 'cap h' + (c.nt ? ' nt' : ''); hs.left = hs.top = hs.width = ''; c.box = [c.el.offsetLeft, c.el.offsetTop, c.el.offsetWidth, c.el.offsetHeight]; return; }
+    var x = r[0] / scale, y = r[1] / scale, w = r[2] / scale, h = r[3] / scale, gap = 44, st = c.el.style, cls = 'cap' + (c.nt ? ' nt' : '');
     var room = side < 0 ? vw - (x + w) - gap - 28 : x - gap - 28;
     if (desk && side !== 0 && room >= 210) {
       var cwid = Math.min(330, room);
@@ -954,9 +944,7 @@ if (!calm) (function () {
   }
   function actFrame(T, Y, p, dt) {
     var u = p * T.U, A = T.A, N = T.N;
-    var house = 0;
-    if (A.end) { house = endHouse(u - (0.75 + N), dt); }
-    ctx.fillStyle = house > 0.001 ? mixHex([5, 4, 7], [36, 24, 15], house) : '#050407'; ctx.fillRect(0, 0, cw, SH);
+    ctx.fillStyle = '#050407'; ctx.fillRect(0, 0, cw, SH);
     var clockI = A.a;
     for (var i = 0; i < N; i++) {
       var q = u - 0.75 - i;
@@ -968,11 +956,8 @@ if (!calm) (function () {
     }
     for (var j = 0; j < N; j++) { if (u > j - 1.5) want(A.a + j); var qj = u - 0.75 - j; if (T.caps[j] && T.caps[j].on && (qj < -0.25 || qj > 1.1)) capStep(T.caps[j], false); }
     if (A.wall) { var w = u - (0.75 + N - 0.25); if (w > -0.8) floorPrefetch(); if (w > 0) floorFrame(T, w, dt); else FL.vis = 0; }
-    if (A.end) { var o = u - (0.75 + N); if (o > -0.6) finalePrefetch(); endFrame(T, o, dt); }
     T.clockI = clockI;
-    T.house = house;
   }
-  function mixHex(a, b, t) { return 'rgb(' + Math.round(lerp(a[0], b[0], t)) + ',' + Math.round(lerp(a[1], b[1], t)) + ',' + Math.round(lerp(a[2], b[2], t)) + ')'; }
 
   /* ======================= the floor (from B): every photo of the night as one picture of the group ======================= */
   var FL = { built: false, pre: false, vis: 0, cols: 0, rows: 0, tw: 0, th: 0, DARK: null, LIT: null, AM: null, amx: null, GM: null, gmx: null, OUT: null, outx: null, light: null, ripples: [], all: 0, allT: 0, Y: 0, lastBuild: 0 };
@@ -1088,103 +1073,6 @@ if (!calm) (function () {
   }
   function bsT(list, t) { var lo = 0, hi = list.length - 1, r = -1; while (lo <= hi) { var m = (lo + hi) >> 1; if (list[m][0] <= t) { r = m; lo = m + 1; } else hi = m - 1; } return r; }
   acts.forEach(function (T) { if (T.floorBtn) T.floorBtn.addEventListener('click', function () { FL.all = FL.all ? 0 : 1; T.floorBtn.textContent = FL.all ? 'Back to the dark' : 'Light the whole floor'; T.floorBtn.setAttribute('aria-pressed', FL.all ? 'true' : 'false'); }); });
-
-  /* ======================= the end: AFTERPARTY in photo letters (from B), then the lights come on and LIGHTS ON closes ======================= */
-  var LETTER_PHOTOS = [7, 8, 10, 11, 12, 13, 14, 15, 16, 18];
-  var EN = { TYPE: null, MASK: null, mx: null, G: null, gx: null, house: 0, word: 'LIGHTS ON', LC: null, GL: null, wordBox: null, pre: false, fontOK: false, glow: 0 };
-  function finalePrefetch() { if (EN.pre) return; EN.pre = true; LETTER_PHOTOS.concat([ACTS[ACTS.length - 1].b - 1]).forEach(function (i) { want(i, function () { EN.LC = null; }); }); }
-  function endMeasure() {
-    if (!cw) return;
-    EN.TYPE = mk(cw, SH); EN.MASK = mk(cw, SH); EN.mx = EN.MASK.getContext('2d');
-    var x = EN.TYPE.getContext('2d'), fam = "Cinzel, 'Times New Roman', serif";
-    x.font = '900 100px ' + fam; var mw = x.measureText(EN.word).width || 1, m = x.measureText('H'), cap = (m.actualBoundingBoxAscent || 70) / 100;
-    var fs = Math.min(cw * (desk ? 0.8 : 0.9) / mw * 100, SH * 0.34 / cap);
-    x.font = '900 ' + fs + 'px ' + fam; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = '#000';
-    x.fillText(EN.word, cw / 2, SH * 0.44 + cap * fs / 2);
-    EN.G = mk(cw / 12, SH / 12); EN.gx = EN.G.getContext('2d');
-    EN.LC = null;
-  }
-  if (document.fonts && document.fonts.load) document.fonts.load("900 64px 'Cinzel'", 'AFTERPARTY LIGHTS ON').then(function () { EN.fontOK = true; endMeasure(); }, function () {});
-  /* the word, each letter a window onto a different photo of the party, and a neon glow made once from the same shapes */
-  function finaleLetters() {
-    if (!LETTER_PHOTOS.every(function (i) { return IM[i] && IM[i].ok; })) return false;
-    var wide = vw / vh > 1.05, lines = wide ? ['AFTERPARTY'] : ['AFTER', 'PARTY'];
-    var fam = "Cinzel, 'Times New Roman', serif", t = mk(8, 8).getContext('2d');
-    t.font = '900 100px ' + fam; var mw = Math.max.apply(null, lines.map(function (l) { return t.measureText(l).width; })) || 1, cap = (t.measureText('H').actualBoundingBoxAscent || 70) / 100;
-    var fsz = Math.min(cw * (wide ? 0.88 : 0.9) / mw * 100, SH * (wide ? 0.36 : 0.26) / cap), lh = cap * fsz * 1.22;
-    EN.LC = mk(cw, SH); var lc = EN.LC.getContext('2d'); EN.GL = mk(cw, SH); var gl = EN.GL.getContext('2d');
-    var n = 0, y0 = SH * 0.46 - (lines.length * lh - (lh - cap * fsz)) / 2 + cap * fsz, bx0 = 1e9, by0 = 1e9, bx1 = -1e9, by1 = -1e9;
-    lines.forEach(function (line, li) {
-      t.font = '900 ' + fsz + 'px ' + fam; var lw = t.measureText(line).width, x = cw / 2 - lw / 2, base = y0 + li * lh;
-      for (var c = 0; c < line.length; c++) {
-        var chr = line[c], adv = t.measureText(chr).width, bx = Math.floor(x - fsz * 0.06), by = Math.floor(base - cap * fsz - fsz * 0.08), bwid = Math.ceil(adv + fsz * 0.12), bhei = Math.ceil(cap * fsz + fsz * 0.16);
-        var tile = mk(bwid, bhei), tx = tile.getContext('2d'); tx.font = '900 ' + fsz + 'px ' + fam; tx.textBaseline = 'alphabetic'; tx.fillStyle = '#000'; tx.fillText(chr, x - bx, base - by);
-        tx.globalCompositeOperation = 'source-in'; coverDraw(tx, IM[LETTER_PHOTOS[n % LETTER_PHOTOS.length]].im, 0, 0, bwid, bhei, 0.5, 0.35);
-        lc.drawImage(tile, bx, by);
-        var hue = [300, 192, 326, 272, 205][n % 5];
-        gl.save(); gl.font = '900 ' + fsz + 'px ' + fam; gl.textBaseline = 'alphabetic'; gl.shadowColor = 'hsla(' + hue + ',100%,62%,.85)'; gl.shadowBlur = fsz * 0.18; gl.shadowOffsetX = cw * 2; gl.fillStyle = '#000'; gl.fillText(chr, x - cw * 2, base); gl.restore();
-        bx0 = Math.min(bx0, bx); by0 = Math.min(by0, by); bx1 = Math.max(bx1, bx + bwid); by1 = Math.max(by1, by + bhei);
-        x += adv; n++;
-      }
-    });
-    if (canScreen) { lc.globalCompositeOperation = 'screen'; lc.globalAlpha = 0.15; lc.drawImage(EN.LC, 0, 0); lc.globalAlpha = 1; lc.globalCompositeOperation = 'source-over'; }
-    EN.wordBox = [bx0, by0, bx1 - bx0, by1 - by0];
-    return true;
-  }
-  function endHouse(o, dt) {
-    /* the house lights never come up faster than in two and a half seconds, however fast the scroll */
-    var target = smooth(seg(o, 1.7, 2.6));
-    EN.house += clamp(target - EN.house, -dt / 2.5, dt / 2.5);
-    if (Math.abs(EN.house - target) < 0.0005) EN.house = target;
-    return EN.house;
-  }
-  function endFrame(T, o, dt) {
-    var house = EN.house;
-    var li = smooth(seg(o, 0.05, 0.55)), op = inOutSine(seg(o, 1.15, 1.75)), close = inOutCubic(seg(o, 2.45, 3.25));
-    if (T.finKick) { var kv = li * (1 - op); if (Math.abs(kv - T.lastKick) > 0.004 || (kv === 0 && T.lastKick !== 0)) { T.lastKick = kv; T.finKick.style.opacity = kv.toFixed(3); } }
-    if (li <= 0.001) return;
-    if (!EN.LC && !finaleLetters()) return;
-    if (house > 0.001) {
-      ctx.globalCompositeOperation = 'lighter';
-      var cg = ctx.createRadialGradient(cw / 2, -SH * 0.2, 0, cw / 2, -SH * 0.2, SH * 1.25);
-      cg.addColorStop(0, 'rgba(255,200,140,' + (0.5 * house).toFixed(3) + ')'); cg.addColorStop(0.55, 'rgba(255,170,100,' + (0.14 * house).toFixed(3) + ')'); cg.addColorStop(1, 'rgba(255,160,90,0)');
-      ctx.fillStyle = cg; ctx.fillRect(0, 0, cw, SH);
-      ctx.globalCompositeOperation = 'source-over';
-    }
-    /* the word in photo letters, with a gentle neon glow that follows the energy slowly (no jump on the kick) */
-    EN.glow = damp(EN.glow, 0.34 + 0.14 * S.energy, 1.5, dt);
-    var wa = li * (1 - op);
-    /* the word is drawn after the rig (see frame), so the haze never cuts a box around it and no light falls on its photos */
-    if (wa > 0.002) EN.post = { a: wa, y: curY };
-    var i = ACTS[ACTS.length - 1].b - 1, im = IM[i] && IM[i].ok ? IM[i].im : null;
-    if (op <= 0.001 || !im) return;
-    var iw = im.naturalWidth, ih = im.naturalHeight, s = Math.max(cw / iw, SH / ih), cover = [(cw - iw * s) / 2, (SH - ih * s) * 0.4, iw * s, ih * s];
-    var mx = EN.mx; mx.setTransform(1, 0, 0, 1, 0, 0); mx.globalCompositeOperation = 'source-over'; mx.globalAlpha = 1; mx.clearRect(0, 0, cw, SH);
-    /* the word opens from the middle onto the last photo of the night; later the frame closes into LIGHTS ON.
-       The letters of LIGHTS ON only show as the circle closes, so no stray letter is left outside it */
-    var endR = Math.hypot(cw, SH) * 0.62, R = close > 0 ? lerp(endR, 0, close) : op * endR;
-    if (close > 0) { mx.globalAlpha = close; mx.drawImage(EN.TYPE, 0, 0); mx.globalAlpha = 1; }
-    if (R > 1) {
-      var feather = Math.max(18 * scale, R * 0.2), g = mx.createRadialGradient(cw / 2, SH * 0.45, Math.max(0, R - feather), cw / 2, SH * 0.45, R + feather * 0.3);
-      g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      mx.fillStyle = g; mx.fillRect(0, 0, cw, SH);
-    }
-    var ox = offx; ox.setTransform(1, 0, 0, 1, 0, 0); ox.globalCompositeOperation = 'source-over'; ox.globalAlpha = 1; ox.clearRect(0, 0, cw, SH);
-    var z = lerp(1.06, 1, smooth(seg(o, 1.15, 2.4)));
-    ox.drawImage(im, cw / 2 - cover[2] * z / 2, SH * 0.45 - (SH * 0.45 - cover[1]) * z, cover[2] * z, cover[3] * z);
-    if (house > 0.01 && canScreen) { ox.globalCompositeOperation = 'soft-light'; ox.fillStyle = 'rgba(255,190,120,' + (0.35 * house).toFixed(3) + ')'; ox.fillRect(0, 0, cw, SH); }
-    ox.globalCompositeOperation = 'destination-in'; ox.drawImage(EN.MASK, 0, 0); ox.globalCompositeOperation = 'source-over';
-    ctx.drawImage(off, 0, 0);
-    if (op < 0.999 && close <= 0) { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(236,206,130,' + (Math.sin(Math.PI * op) * 0.45).toFixed(3) + ')'; ctx.lineWidth = 1.5 * scale; ctx.beginPath(); ctx.arc(cw / 2, SH * 0.45, Math.max(1, R - 12 * scale), 0, Math.PI * 2); ctx.stroke(); ctx.globalCompositeOperation = 'source-over'; }
-    if (close > 0.02) {
-      EN.gx.clearRect(0, 0, EN.G.width, EN.G.height);
-      EN.gx.globalCompositeOperation = 'source-over'; EN.gx.drawImage(EN.TYPE, 0, 0, EN.G.width, EN.G.height);
-      EN.gx.globalCompositeOperation = 'source-in'; EN.gx.drawImage(im, cover[0] / 12, cover[1] / 12, cover[2] / 12, cover[3] / 12);
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.28 * close; ctx.drawImage(EN.G, 0, 0, cw, SH);
-      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    }
-    EXCL.push([0, curY, cw, SH]);
-  }
 
   /* ======================= the rig: six moving heads in the top corners; their light stays at the edges ======================= */
   var HEADS = [0.015, 0.055, 0.095, 0.905, 0.945, 0.985].map(function (x, i) { return { x: x, i: i, s: i % 3, side: i < 3 ? 1 : -1 }; });
@@ -1342,7 +1230,7 @@ if (!calm) (function () {
     var sY = scrollY;
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, cw, chh);
-    EXCL.length = 0; EN.post = null;
+    EXCL.length = 0;
     var dom = null, domCover = 0, house = 0, pinned = false, lastVisible = null, floorSeen = false;
     for (var i = 0; i < tracks.length; i++) {
       var T = tracks[i];
@@ -1370,21 +1258,14 @@ if (!calm) (function () {
       if (T.A && T.A.wall) floorSeen = true;
       var cover = Math.min(vh, y + vh) - Math.max(0, y);
       if (cover > domCover) { domCover = cover; dom = T; }
-      if (T.house) house = Math.max(house, T.house * clamp(cover / vh));
       if (T !== hero && Math.abs(y) < 1) pinned = true;
       lastVisible = { T: T, Y: Y };
     }
     if (!floorSeen) FL.vis = 0;
-    if (lastVisible && lastVisible.Y + SH < chh) { ctx.fillStyle = lastVisible.T.A && lastVisible.T.A.end ? mixHex([5, 4, 7], [36, 24, 15], EN.house) : '#050407'; ctx.fillRect(0, lastVisible.Y + SH, cw, chh - lastVisible.Y - SH); }
-    var endT = acts[acts.length - 1];
-    if (sY > endT.top) house = Math.max(house, EN.house);
-    /* the ride scene takes the house light back to night, so the top bar follows it */
-    var barHouse = RIDE && RIDE.night ? house * (1 - RIDE.night) : house;
+    if (lastVisible && lastVisible.Y + SH < chh) { ctx.fillStyle = '#050407'; ctx.fillRect(0, lastVisible.Y + SH, cw, chh - lastVisible.Y - SH); }
     if (lastVisible) rigFrame(dt, house, dom === hero);
-    if (EN.post) { var ep = EN.post; EN.post = null; ctx.save(); ctx.translate(0, ep.y); ctx.beginPath(); ctx.rect(0, 0, cw, SH); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = ep.a * EN.glow; ctx.drawImage(EN.GL, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = ep.a; ctx.drawImage(EN.LC, 0, 0); ctx.restore(); }
     /* DOM */
     flag('in-film', pinned && dom !== hero && house < 0.5);
-    flag('house', barHouse > 0.5);
     acts.forEach(function (T) {
       if (T.p < 0) return;
       var u = T.p * T.U;
@@ -1393,7 +1274,6 @@ if (!calm) (function () {
       var ho = 1 - smooth(seg(u, 0.5, 0.82));
       if (ho !== T.lastHead) { T.lastHead = op(T.head, ho, T.lastHead); T.head.style.transform = 'translateY(calc(-50% + ' + (-(1 - ho) * 36).toFixed(1) + 'px))'; }
       if (T.note) { var w = u - (0.75 + T.N - 0.25); T.lastNote = op(T.note, smooth(seg(w, 0.55, 0.9)) * (1 - smooth(seg(w, 1.9, 2.2))), T.lastNote); }
-      if (T.endCopy) { var o = u - (0.75 + T.N); T.lastEnd = op(T.endCopy, smooth(seg(o, 3.15, 3.5)) * smooth(EN.house), T.lastEnd); }
     });
     var hcO = 1 - smooth(seg(hero.p < 0 ? 1 : hero.p, 0.05, 0.26));
     if (Math.abs(hcO - lastCopy) > 0.003 || (hcO === 0 && lastCopy !== 0)) { lastCopy = hcO; heroCopy.style.opacity = hcO.toFixed(3); heroCopy.style.transform = 'translate3d(0,' + (-(1 - hcO) * 40).toFixed(1) + 'px,0)'; }
@@ -1419,7 +1299,7 @@ if (!calm) (function () {
   addEventListener('load', measure);
   measure();
   requestAnimationFrame(frame);
-  if (DEBUG) window.__rave = { S: S, MUS: MUS, measure: measure, tapAt: tapAt, tracks: tracks, EN: EN, FL: FL, H: H, HL: HL, get fps() { return fpsA; } };
+  if (DEBUG) window.__rave = { S: S, MUS: MUS, measure: measure, tapAt: tapAt, tracks: tracks, FL: FL, H: H, HL: HL, get fps() { return fpsA; } };
 })();
 })();
 
@@ -1432,16 +1312,103 @@ if (!calm) (function () {
   var TRACKS = [['./music.mp3', 'Reasons To Die (Heal) · feat. Slayer Diesel'], ['./music2.mp3', 'On & On']];
   var track = 0, SONG_TITLE = TRACKS[0][1];
   var playing = false;
+  var TARGET_VOLUME = 0.7;
 
   var hide = function () { btn.style.display = 'none'; };
   audio.addEventListener('error', hide, true);
   var srcEl = audio.querySelector('source'); if (srcEl) srcEl.addEventListener('error', hide);
 
-  audio.addEventListener('ended', function () {
+  function onEnded(e) {
+    if (e.target !== audio) return;
     track = (track + 1) % TRACKS.length; SONG_TITLE = TRACKS[track][1];
     audio.src = TRACKS[track][0];
     audio.play().then(function () { playing = true; reflectOn(); }).catch(function () {});
-  });
+  }
+  audio.addEventListener('ended', onEnded);
+
+  /* ── the crossfade: after a minute and a half "Reasons To Die" hands over to "On & On", so everyone hears both.
+     It starts on a phrase line of song 1 (from beats-1.json), song 2 comes in from its first downbeat (beats-2.json), the
+     two cross with equal-power curves over four bars of song 2, and the visuals switch to song 2's map halfway, on a
+     downbeat of song 2. A second element plays the incoming song; the two swap roles at the handover. */
+  var RA = window.raveAudio || null;
+  var spare = document.createElement('audio');
+  spare.preload = 'none'; spare.muted = audio.muted; spare.setAttribute('aria-hidden', 'true');
+  spare.addEventListener('ended', onEnded);
+  document.body.appendChild(spare);
+  if (RA) RA.add(spare);
+  var volumeWorks = (function () { var t = document.createElement('audio'); t.volume = 0.5; return Math.abs(t.volume - 0.5) < 0.01; })();
+  var XF = { state: 0 }, PRE = 0.05;
+  var songOf = function (el) { return (el.currentSrc || el.src || '').indexOf('music2') >= 0 ? 1 : 0; };
+  function plan() {
+    var m = RA && RA.maps[0], m2 = RA && RA.maps[1]; if (!m || !m2) return null;
+    /* the first 8-bar phrase line between 90 and 96.5 s, else the first bar line after 90 s */
+    var at = 0, i;
+    for (i = 0; i < m.palB.length; i++) if (m.palB[i] >= 90 && m.palB[i] <= 96.5) { at = m.palB[i]; break; }
+    if (!at) { var bar = 4 * m.period, d0 = m.first + m.down * m.period; at = d0 + Math.ceil((90 - d0) / bar) * bar; }
+    var bar2 = 4 * m2.period, start2 = m2.first + m2.down * m2.period;
+    return { at: at, start2: start2, len: 4 * bar2, hand: 2 * bar2 };
+  }
+  function curve(inc) { var n = 96, c = new Float32Array(n); for (var k = 0; k < n; k++) { var x = k / (n - 1); c[k] = inc ? Math.sin(x * Math.PI / 2) : Math.cos(x * Math.PI / 2); } return c; }
+  function setGain(el, v) { var g = RA && RA.gain(el), ac = RA && RA.ctx(); if (g && ac) { g.gain.cancelScheduledValues(ac.currentTime); g.gain.setValueAtTime(v, ac.currentTime); } }
+  function arm(pl) {
+    XF.pl = pl; XF.state = 1;
+    spare.preload = 'auto'; spare.src = TRACKS[1][0];
+    var seek = function () { spare.removeEventListener('loadedmetadata', seek); try { spare.currentTime = Math.max(0, pl.start2 - PRE); } catch (_) {} };
+    spare.addEventListener('loadedmetadata', seek); spare.load();
+  }
+  function startFade() {
+    var pl = XF.pl, ac = RA && RA.ctx(), gA = RA && RA.gain(audio), gB = RA && RA.gain(spare);
+    XF.out = audio; XF.inc = spare; XF.handed = false;
+    XF.mode = gA && gB && ac ? 'gain' : volumeWorks ? 'volume' : 'cut';
+    if (XF.mode === 'cut') {
+      /* no way to fade here: a clean cut from the phrase line of song 1 to the first downbeat of song 2 */
+      spare.volume = TARGET_VOLUME; spare.play().catch(function () {}); handover(); finish(); return;
+    }
+    if (XF.mode === 'gain') {
+      var t0 = ac.currentTime + PRE;
+      gB.gain.cancelScheduledValues(ac.currentTime); gB.gain.setValueAtTime(0, ac.currentTime); gB.gain.setValueCurveAtTime(curve(true), t0, pl.len);
+      gA.gain.cancelScheduledValues(ac.currentTime); gA.gain.setValueAtTime(1, ac.currentTime); gA.gain.setValueCurveAtTime(curve(false), t0, pl.len);
+      spare.volume = audio.volume;
+    } else spare.volume = 0;
+    XF.state = 2;
+    spare.play().catch(function () { abort(); });
+  }
+  function handover() {
+    if (XF.handed) return; XF.handed = true;
+    audio = XF.inc; spare = XF.out;
+    track = 1; SONG_TITLE = TRACKS[1][1];
+    if (RA) RA.lead(audio);
+    if (playing) reflectOn();
+  }
+  function finish() {
+    var old = XF.out;
+    if (old) { old.pause(); setGain(old, 1); old.volume = TARGET_VOLUME; }
+    if (XF.inc) { setGain(XF.inc, 1); if (XF.mode !== 'gain') XF.inc.volume = TARGET_VOLUME; }
+    XF.state = 0; XF.out = XF.inc = null; XF.done = true;
+  }
+  function abort() { if (XF.state === 2) { handover(); finish(); } }
+  function tick() {
+    requestAnimationFrame(tick);
+    if (!playing || audio.paused) return;
+    var t = audio.currentTime;
+    /* a new round of song 1 can crossfade again */
+    if (songOf(audio) === 0 && t < 60) XF.done = false;
+    if (XF.state === 0 && !XF.done && songOf(audio) === 0) {
+      var pl = plan();
+      if (pl && t > pl.at - 25 && t < pl.at - 0.3) arm(pl);
+    }
+    if (XF.state === 1) {
+      if (songOf(audio) !== 0 || t > XF.pl.at + 0.5) { XF.state = 0; return; }
+      if (t >= XF.pl.at - PRE && spare.readyState >= 2) startFade();
+    }
+    if (XF.state === 2) {
+      var k = ((XF.inc.currentTime - XF.pl.start2) / XF.pl.len);
+      if (XF.mode === 'volume') { var x = Math.max(0, Math.min(1, k)); XF.inc.volume = TARGET_VOLUME * Math.sin(x * Math.PI / 2); XF.out.volume = TARGET_VOLUME * Math.cos(x * Math.PI / 2); }
+      if (k * XF.pl.len >= XF.pl.hand) handover();
+      if (k >= 1) finish();
+    }
+  }
+  requestAnimationFrame(tick);
 
   function reflectOn() {
     btn.classList.add('playing'); btn.textContent = '♫'; document.body.classList.remove('waiting');
@@ -1452,7 +1419,6 @@ if (!calm) (function () {
     if (nowPlayingEl) nowPlayingEl.classList.remove('show');
   }
 
-  var TARGET_VOLUME = 0.7;
 
   function fadeIn() {
     audio.volume = 0;
@@ -1470,12 +1436,12 @@ if (!calm) (function () {
   }
 
   window.toggleMusic = function () {
-    if (playing) { playing = false; audio.pause(); reflectOff(); }
+    if (playing) { playing = false; abort(); audio.pause(); reflectOff(); }
     else { startMusic(); }
   };
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { if (!audio.paused) audio.pause(); }
+    if (document.hidden) { abort(); if (!audio.paused) audio.pause(); }
     else if (playing) { audio.play().catch(function () {}); }
   });
 
