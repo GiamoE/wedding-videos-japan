@@ -581,7 +581,22 @@ body[data-view="story"] main { max-width: none; padding: 0 0 90px; }
   .up-foot .up-fmono img:not(.up-fsheen) { filter: none; opacity: .7; transition: none; }
   .up-fmono .up-fsheen { display: none; }
   .up-iris { animation: none; display: none; }
+  .up-cap::before { transform: none !important; transition: none !important; }
 }
+/* owner captions beside (or under) a story photo: the owner's words, a drawn hairline, the words rising */
+.s-row.up-capr { position: relative; }
+.up-cap { position: absolute; margin: 0; font: italic 400 clamp(24px, 2.2vw, 34px)/1.18 'Cormorant Garamond', serif; color: var(--gold); text-wrap: balance; pointer-events: none; }
+.up-cap::before { content: ''; display: block; width: 56px; height: 1px; margin-bottom: 16px; background: linear-gradient(90deg, var(--gold), color-mix(in srgb, var(--gold) 0%, transparent)); transform-origin: 0 50%; }
+.up-cap-beside > .up-cap { bottom: 30%; }
+.up-cap-beside.up-cap-end > .up-cap { left: calc(100% + 28px); text-align: left; }
+.up-cap-beside:not(.up-cap-end) > .up-cap { right: calc(100% + 28px); text-align: right; }
+.up-cap-beside:not(.up-cap-end) > .up-cap::before { margin-left: auto; transform-origin: 100% 50%; background: linear-gradient(270deg, var(--gold), color-mix(in srgb, var(--gold) 0%, transparent)); }
+.up-cap-under { margin-bottom: 92px; }
+.up-cap-under > .up-cap { top: calc(100% + 16px); left: 0; right: 0; font-size: clamp(22px, 5.6vw, 28px); }
+.up-cap-under.up-cap-end > .up-cap { text-align: right; } .up-cap-under.up-cap-end > .up-cap::before { margin-left: auto; transform-origin: 100% 50%; background: linear-gradient(270deg, var(--gold), color-mix(in srgb, var(--gold) 0%, transparent)); }
+.up-capm::before { transform: scaleX(0); }
+.up-capm.up-rise::before { transform: none; transition: transform 800ms var(--up-out, cubic-bezier(.16,1,.3,1)) 200ms; }
+@media (max-width: 640px) { .up-cap-under { margin-bottom: 76px; } .up-cap-under > .up-cap { top: calc(100% + 12px); } }
 /* === end up story === */
 
 /* select and download */
@@ -3203,12 +3218,36 @@ const UPS = (() => {
     for (const r of [...rowCb.keys()]) if (!r.isConnected) { rowIO.unobserve(r); preIO.unobserve(r); rowCb.delete(r); }
     if (VIEW !== 'story' || !ITEMS.length) return;
     tl.querySelectorAll('.s-more').forEach(more);
-    if (FX.calm) return;
-    const secs = tl.querySelectorAll(':scope > section.s-ch');
-    secs.forEach((s, n) => chapter(s, n === 0 && firstStory));
-    if (secs.length) firstStory = false;
+    if (!FX.calm) {
+      const secs = tl.querySelectorAll(':scope > section.s-ch');
+      secs.forEach((s, n) => chapter(s, n === 0 && firstStory));
+      if (secs.length) firstStory = false;
+    }
+    caps();
   }
   new MutationObserver(run).observe(tl, { childList: true });
+
+  /* owner captions (story.json "cap": { id: text }), shown exactly as written in every language, story rows only.
+     Beside the row in the free margin when there is room for it (on the photo's side), else under the photo. */
+  function capPlace(r) {
+    const c = r.querySelector(':scope > .up-cap'); if (!c) return;
+    const free = (r.parentElement.clientWidth - r.offsetWidth) / 2;
+    const beside = free >= 190 && innerWidth > 640;
+    r.classList.toggle('up-cap-beside', beside); r.classList.toggle('up-cap-under', !beside);
+    if (beside) c.style.width = Math.min(340, free - 44) + 'px'; else c.style.width = '';
+  }
+  function caps() {
+    const cap = STORY.cap || {}; if (!Object.keys(cap).length) return;
+    tl.querySelectorAll('.s-row > .s-ph').forEach(p => {
+      const it = ITEMS[+p.dataset.i], txt = it && cap[it.id], r = p.parentElement;
+      if (!txt || r.querySelector(':scope > .up-cap')) return;
+      const c = mk('p', 'up-cap', txt);
+      r.classList.add('up-capr'); r.classList.toggle('up-cap-end', p === r.lastElementChild || !p.nextElementSibling || !p.nextElementSibling.classList.contains('s-ph'));
+      r.appendChild(c); capPlace(r);
+      if (!FX.calm) { words(c); c.classList.add('up-capm'); UP.reveal(c, () => rise(c)); }
+    });
+  }
+  if ('ResizeObserver' in window) { let tm = 0; new ResizeObserver(() => { clearTimeout(tm); tm = setTimeout(() => tl.querySelectorAll('.s-row.up-capr').forEach(capPlace), 120); }).observe(tl); }
 
   /* light under the pointer (fine pointers) and a short pool under the finger on touch:
      only in chapter 7, Time to Party (owner's choice); the rest of the story stays without it */
