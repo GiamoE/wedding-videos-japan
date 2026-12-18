@@ -190,7 +190,7 @@ body.calm .tap { animation: none; }
 </nav>
 
 <audio id="bg-music" preload="auto">
-  <source src="./music.mp3" type="audio/mpeg">
+  <source src="./music2.mp3" type="audio/mpeg">
 </audio>
 
 <main id="main">
@@ -400,7 +400,7 @@ var MUS = (function () {
   var PAL = [[300, 262], [192, 290], [326, 205], [272, 168], [345, 250], [180, 312], [285, 30], [210, 330]];
   var MACRO = { intro: .32, groove: .62, build: .5, drop: .95, break: .26, outro: .36, idle: .26 };
   var S = {
-    on: 0, playing: false, t: 0, track: 0, bpm: 120, beat: 0, beatPh: 0, bar: 0, barPh: 0, phrase: 0, sec: 'idle', secP: 0,
+    on: 0, playing: false, t: 0, track: 1, bpm: 120, beat: 0, beatPh: 0, bar: 0, barPh: 0, phrase: 0, sec: 'idle', secP: 0,
     build: 0, drop: 0, kick: 0, snare: 0, hat: 0, low: 0, mid: 0, high: 0, energy: .26, hueA: 300, hueB: 262, live: 0, latency: 0,
     nextDrop: -1, house: 0, beatE: 0
   };
@@ -1309,7 +1309,8 @@ if (!calm) (function () {
   var btn = document.getElementById('music-btn');
   var nowPlayingEl = document.getElementById('now-playing');
   /* two songs, one after the other, then back to the first */
-  var TRACKS = [['./music.mp3', 'Reasons To Die (Heal) · feat. Slayer Diesel'], ['./music2.mp3', 'On & On']];
+  /* On & On first, then Reasons To Die (Heal) */
+  var TRACKS = [['./music2.mp3', 'On & On'], ['./music.mp3', 'Reasons To Die (Heal) · feat. Slayer Diesel']];
   var track = 0, SONG_TITLE = TRACKS[0][1];
   var playing = false;
   var TARGET_VOLUME = 0.7;
@@ -1326,10 +1327,10 @@ if (!calm) (function () {
   }
   audio.addEventListener('ended', onEnded);
 
-  /* ── the crossfade: after a minute and a half "Reasons To Die" hands over to "On & On", so everyone hears both.
-     It starts on a phrase line of song 1 (from beats-1.json), song 2 comes in from its first downbeat (beats-2.json), the
-     two cross with equal-power curves over four bars of song 2, and the visuals switch to song 2's map halfway, on a
-     downbeat of song 2. A second element plays the incoming song; the two swap roles at the handover. */
+  /* ── the crossfade: after a minute and a half "On & On" hands over to "Reasons To Die", so everyone hears both.
+     It starts on a phrase line of the first song (from its beat map), the second comes in from its first downbeat, the
+     two cross with equal-power curves over four bars of the second song, and the visuals switch to its map halfway, on
+     one of its downbeats. A second element plays the incoming song; the two swap roles at the handover. */
   var RA = window.raveAudio || null;
   var spare = document.createElement('audio');
   spare.preload = 'none'; spare.muted = audio.muted; spare.setAttribute('aria-hidden', 'true');
@@ -1338,9 +1339,11 @@ if (!calm) (function () {
   if (RA) RA.add(spare);
   var volumeWorks = (function () { var t = document.createElement('audio'); t.volume = 0.5; return Math.abs(t.volume - 0.5) < 0.01; })();
   var XF = { state: 0 }, PRE = 0.05;
-  var songOf = function (el) { return (el.currentSrc || el.src || '').indexOf('music2') >= 0 ? 1 : 0; };
+  /* which beat map belongs to a file (beats-2.json is On & On), and where an element's song is in TRACKS */
+  var mapOf = function (u) { return u.indexOf('music2') >= 0 ? 1 : 0; };
+  var songOf = function (el) { var u = el.currentSrc || el.src || ''; return mapOf(u) === mapOf(TRACKS[0][0]) ? 0 : 1; };
   function plan() {
-    var m = RA && RA.maps[0], m2 = RA && RA.maps[1]; if (!m || !m2) return null;
+    var m = RA && RA.maps[mapOf(TRACKS[0][0])], m2 = RA && RA.maps[mapOf(TRACKS[1][0])]; if (!m || !m2) return null;
     /* the first 8-bar phrase line between 90 and 96.5 s, else the first bar line after 90 s */
     var at = 0, i;
     for (i = 0; i < m.palB.length; i++) if (m.palB[i] >= 90 && m.palB[i] <= 96.5) { at = m.palB[i]; break; }
