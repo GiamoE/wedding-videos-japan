@@ -141,10 +141,15 @@ body { padding-top: var(--bar-h, 52px); }
 .up-seg :is(button, .up-seg-c) > span { font: italic 400 12px/1 'Cormorant Garamond', serif; letter-spacing: .02em; opacity: .85; }
 .up-seg sup { font: 500 8.5px/1 'Cinzel', serif; letter-spacing: .06em; margin-left: .5em; position: relative; top: -.55em; vertical-align: baseline; opacity: .8; font-variant-numeric: tabular-nums; }
 .up-seg b.up-short { display: none; }
-.up-seg-hi { position: absolute; inset: 0; z-index: 1; display: flex; pointer-events: none; border-radius: 999px; color: var(--bg);
-  background: linear-gradient(180deg, var(--gold-pale), var(--gold)); clip-path: inset(0 var(--seg-r, 50%) 0 var(--seg-l, 0%) round 999px); transition: clip-path var(--up-t2) var(--up-spring); }
+/* the selected half: a soft warm tint with the label in ink, a touch bolder (light, still clear); the unselected half is muted */
+.up-seg > button { opacity: .78; }
+.up-seg > button[aria-checked="true"] { opacity: 1; }
+.up-seg-hi { position: absolute; inset: 0; z-index: 1; display: flex; pointer-events: none; border-radius: 999px; color: var(--text-bright);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gold-pale) 30%, transparent), color-mix(in srgb, var(--gold) 20%, transparent));
+  clip-path: inset(0 var(--seg-r, 50%) 0 var(--seg-l, 0%) round 999px); transition: clip-path var(--up-t2) var(--up-spring); }
+.up-seg-hi b { font-weight: 700; }
 .up-seg-still .up-seg-hi { transition: none; }
-[data-theme="light"] .up-seg-hi { background: linear-gradient(180deg, var(--gold-pale), var(--gold) 70%); }
+[data-theme="light"] .up-seg-hi { background: linear-gradient(180deg, color-mix(in srgb, var(--gold-pale) 26%, transparent), color-mix(in srgb, var(--gold-dark) 34%, transparent)); }
 /* Play the Day: the one primary action */
 .up-play { display: inline-flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; cursor: pointer; color: var(--gold); font: 600 10px/1 'Cinzel', serif; letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; }
 .up-play[hidden] { display: none; }
@@ -172,12 +177,21 @@ body { padding-top: var(--bar-h, 52px); }
 .extra-btn.up-tw .up-star { animation: up-tw 1.2s var(--up-in-out); }
 @keyframes up-tw { 0%, 100% { transform: none; opacity: 1; } 40% { transform: scale(1.55) rotate(45deg); opacity: 1; } 70% { transform: scale(.8) rotate(90deg); opacity: .55; } }
 .up-done-lbl { display: none; }
-body.selecting .sel-btn { color: var(--bg); background: linear-gradient(180deg, var(--gold-pale), var(--gold)); border-radius: 999px; padding: 9px 18px; }
+body.selecting .sel-btn { color: var(--text-bright); background: color-mix(in srgb, var(--gold) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 70%, transparent); border-radius: 999px; padding: 9px 18px; font-weight: 600; }
 body.selecting .sel-btn svg, body.selecting .sel-btn .up-sel-lbl, body.selecting .sel-btn::after { display: none; }
 body.selecting .sel-btn .up-done-lbl { display: inline; }
 /* the rail: a timecode, then the chapters over a hairline that fills with the reader's place in the story */
-.up-rail { position: relative; height: 36px; display: flex; align-items: stretch; }
-.up-rail::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: color-mix(in srgb, var(--border) 35%, transparent); pointer-events: none; }
+/* a calm floating glass strip at the bottom; slides away while reading down (JS), never while selecting or in the viewer */
+:root { --up-rail-space: calc(40px + 14px + env(safe-area-inset-bottom)); --fx-bottom: 0px; }
+.up-rail { position: fixed; z-index: 140; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom)); width: min(1180px, calc(100vw - 28px)); height: 40px;
+  display: flex; align-items: stretch; border-radius: 999px; overflow: hidden;
+  box-shadow: 0 10px 34px rgb(7 7 6 / .16), inset 0 0 0 1px color-mix(in srgb, var(--border) 55%, transparent);
+  transform: translateX(-50%); transition: transform 560ms var(--up-spring), opacity 320ms var(--up-out), visibility 0s; }
+.up-rail.up-away, body.selecting .up-rail, body:has(#lb.open) .up-rail { transform: translateX(-50%) translateY(calc(100% + 24px + env(safe-area-inset-bottom))); opacity: 0; visibility: hidden;
+  transition: transform 420ms var(--up-out), opacity 260ms var(--up-out), visibility 0s 420ms; }
+[data-theme="dark"] .up-rail { box-shadow: 0 12px 40px rgb(0 0 0 / .5), inset 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent); }
+body { padding-bottom: calc(40px + 14px + env(safe-area-inset-bottom)); }
+@media (prefers-reduced-motion: reduce) { .up-rail, .up-rail.up-away { transition: opacity .2s linear, visibility 0s .2s; } .up-rail.up-away { transform: translateX(-50%); } }
 .up-tc { position: relative; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 16px 0 22px; background: none; border: 0; cursor: pointer; color: var(--text-bright);
   font: 500 11px/1 'Cinzel', serif; letter-spacing: .1em; font-variant-numeric: tabular-nums lining-nums; }
 .up-tc::after { content: ''; position: absolute; right: 0; top: 11px; bottom: 11px; width: 1px; background: color-mix(in srgb, var(--border) 70%, transparent); }
@@ -262,7 +276,9 @@ html[data-upvt="theme-dark"]::view-transition-old(root) {
   .up-seg sup { font-size: 8px; margin-left: .35em; }
   .up-play-lbl, .sel-btn, .extra-btn { display: none !important; }
   .up-play-dot { width: 32px; height: 32px; }
-  .up-rail { height: 34px; }
+  .up-rail { height: 38px; width: calc(100vw - 16px); bottom: calc(8px + env(safe-area-inset-bottom)); border-radius: 19px; }
+  :root { --up-rail-space: calc(38px + 8px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: calc(38px + 8px + env(safe-area-inset-bottom)); }
   .up-tc { padding: 0 10px 0 12px; } .up-tc-d { display: none; }
   .rail { padding: 0 6px; }
   .rail a { padding: 9px 8px 12px; }
@@ -331,7 +347,7 @@ main { max-width: 1500px; margin: 0 auto; padding: 8px 10px 90px; }
   .tile:hover img { transform: scale(1.04); }
   .tile::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .18s;
     background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgb(255 236 190 / .26), transparent 70%); mix-blend-mode: soft-light; }
-  [id^="c-party"] .tile:hover::after { opacity: 1; }   /* the pointer light: only on the party tiles (owner's choice) */
+  /* no pointer light on tiles (owner's choice: only the Time to Party chapter photo has it) */
 }
 .tile:active { transform: scale(.99); }
 .tile:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; box-shadow: 0 0 0 6px color-mix(in srgb, var(--gold) 18%, transparent); }
@@ -463,7 +479,7 @@ body[data-view="story"] main { max-width: none; padding: 0 0 90px; }
 @media (hover: hover) and (pointer: fine) {
   .up-s .s-ph:hover > img.in, .up-s .s-ph:focus-visible > img.in { transform: scale(1.025); }
   .up-s .s-ph:active > img.in { transform: scale(.99); transition-duration: var(--up-t3, 900ms), var(--up-t3, 900ms), 120ms; }
-  #s-party.up-s .s-ph:hover > .up-glow, #s-party.up-s .s-open:hover > .up-glow { opacity: 1; }   /* the pointer light: only in Time to Party (owner's choice) */
+  #s-party.up-s .s-open:hover > .up-glow { opacity: 1; }   /* the pointer light: only on the Time to Party chapter photo (owner's choice) */
   /* a gold hairline draws around the hovered print from its top left corner */
   .up-s .s-ph::before { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none;
     background: linear-gradient(var(--gold-pale), var(--gold-pale)) 0 0 / 0 1px no-repeat, linear-gradient(var(--gold-pale), var(--gold-pale)) 0 0 / 1px 0 no-repeat,
@@ -1014,7 +1030,6 @@ html[lang="vi"] .fx-por-ctl .fx-btn { font-family: 'Cormorant Garamond', serif; 
     </div>
     <div class="up-pop-acts">
       <button type="button" class="up-pop-act" id="upSheetSel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg><span data-i18n="up_sel">Select &amp; download</span></button>
-      <a class="up-pop-act" href="../extra/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="up-star" d="M12 3l1.8 7.2L21 12l-7.2 1.8L12 21l-1.8-7.2L3 12l7.2-1.8z"/></svg><span data-i18n="up_extra">Photos Extra</span></a>
     </div>
     <div class="up-pop-langs" id="upLangs" role="group" data-i18n-label="up_lang">
       <button type="button" lang="en" data-lang="en">English</button>
@@ -1052,13 +1067,13 @@ html[lang="vi"] .fx-por-ctl .fx-btn { font-family: 'Cormorant Garamond', serif; 
   <div class="vbtns up-cmd-r">
     <button type="button" class="play-btn up-play" id="playBtn"><span class="up-play-dot" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 6.8v10.4a.6.6 0 0 0 .9.5l8.2-5.2a.6.6 0 0 0 0-1L9.9 6.3a.6.6 0 0 0-.9.5z"/></svg></span><span class="up-play-lbl" data-i18n="up_play">Play the Day</span></button>
     <button type="button" class="sel-btn up-q" id="selBtn" data-i18n-title="up_sel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14"/></svg><span class="up-sel-lbl" data-i18n="up_sel">Select &amp; download</span><span class="up-done-lbl" data-i18n="up_done">Done</span></button>
-    <a class="extra-btn up-q" href="../extra/index.html" data-i18n-title="up_extra"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="up-star" d="M12 3l1.8 7.2L21 12l-7.2 1.8L12 21l-1.8-7.2L3 12l7.2-1.8z"/></svg><span data-i18n="up_extra">Photos Extra</span></a>
   </div>
 </div>
-<div class="up-rail">
+</div>
+<!-- the chapter rail: a floating glass strip at the bottom of the screen (fixed, outside the sticky bars) -->
+<div class="up-rail up-glass" id="upRail">
   <button type="button" class="up-tc" id="upTc" tabindex="-1" aria-hidden="true"><span class="up-tc-d" id="upTcD"></span><span class="up-tc-t" id="upTcT"></span></button>
   <nav class="rail up-focus" id="rail" aria-label="Jump to a chapter"></nav>
-</div>
 </div>
 
 <div class="selbar" id="selBar" hidden><span id="selTxt" aria-live="polite"></span><button id="selDl"><svg class="up-ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="2"/><circle class="rg" cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="66" style="stroke-dashoffset: calc(66 * (1 - var(--p, 0))); transform: rotate(-90deg); transform-origin: 12px 12px; transition: stroke-dashoffset .3s"/></svg><span class="lbl"></span></button><button class="ghost" id="selClear"></button><button class="ghost" id="selDone"></button></div>
@@ -3164,10 +3179,10 @@ const UPS = (() => {
 
   /* light under the pointer (fine pointers) and a short pool under the finger on touch:
      only in chapter 7, Time to Party (owner's choice); the rest of the story stays without it */
-  UP.light(tl, '#s-party.up-s .s-ph, #s-party.up-s .s-open');
+  UP.light(tl, '#s-party.up-s .s-open');
   tl.addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' || FX.calm) return;
-    const b = e.target.closest('#s-party.up-s .s-ph, #s-party.up-s .s-open'); if (!b) return;
+    const b = e.target.closest('#s-party.up-s .s-open'); if (!b) return;
     b.style.setProperty('--mx', e.offsetX + 'px'); b.style.setProperty('--my', e.offsetY + 'px');
     b.classList.add('up-tap'); setTimeout(() => b.classList.remove('up-tap'), 250);
   }, { passive: true });
@@ -3501,16 +3516,24 @@ function upHeadLang(code) {
   requestAnimationFrame(() => { upLinkInd(); upMonoSize(); upRailCache(); });
 }
 
-/* Photos Extra: a star that twinkles every 9 s while the page is idle; never while scrolling */
-(() => {
-  const ex = document.querySelector('#views .extra-btn'); let lastScroll = 0;
-  addEventListener('scroll', () => { lastScroll = performance.now(); }, { passive: true });
-  setInterval(() => {
-    if (FX.calm || document.hidden || performance.now() - lastScroll < 2500 || !ex.offsetParent) return;
-    ex.classList.remove('up-tw'); void ex.offsetWidth; ex.classList.add('up-tw');
-    setTimeout(() => ex.classList.remove('up-tw'), 1300);
-  }, 9000);
-})();
+/* the bottom rail slides away while reading down, returns on scroll up, on a pause, near the top and on focus;
+   it stays away inside a pinned effect track (cinema), while selecting and while the viewer is open (CSS). Reads scrollY only. */
+function upRailShow(show) {
+  if (show === UPH.railShown) return; UPH.railShown = show;
+  UPH.rail.classList.toggle('up-away', !show);
+  document.documentElement.style.setProperty('--fx-bottom', show ? 'var(--up-rail-space)' : '0px');
+}
+function upInTrack(y) { const C = UPH.cache; return !!(C && C.tracks && C.tracks.some(t => y >= t[0] && y <= t[1])); }
+function upRailAuto() {
+  const y = scrollY, dy = y - (UPH.lastY == null ? y : UPH.lastY); UPH.lastY = y;
+  clearTimeout(UPH.idleT);
+  if (y < 200) { upRailShow(true); return; }
+  if (upInTrack(y)) { upRailShow(false); return; }
+  if (dy > 4) upRailShow(false); else if (dy < -4) upRailShow(true);
+  UPH.idleT = setTimeout(() => { if (!upInTrack(scrollY)) upRailShow(true); }, 1200);
+}
+UPH.rail = document.getElementById('upRail');
+UPH.rail.addEventListener('focusin', () => upRailShow(true));
 
 /* the rail: positions cached, the scroll path binary-searches them */
 function upRailLine() {
@@ -3533,7 +3556,9 @@ function upRailCache() {
   const P = [];
   tl.querySelectorAll('[data-i]').forEach(el => { const r = el.getBoundingClientRect(); if (r.height) P.push({ top: r.top + sy, i: +el.dataset.i }); });
   P.sort((p, q) => p.top - q.top);
-  UPH.cache = { L, P, sw, end, fxTop, cw: rail.clientWidth, max: document.documentElement.scrollHeight - innerHeight };
+  /* pinned effect tracks (the cinema): the scroll range in which their sticky stage fills the screen */
+  const tracks = [...tl.querySelectorAll('.fx-cin-track')].map(t => { const r = t.getBoundingClientRect(); return [r.top + sy - fxTop - 40, r.bottom + sy - innerHeight + 40]; });
+  UPH.cache = { L, P, sw, end, fxTop, tracks, cw: rail.clientWidth, max: document.documentElement.scrollHeight - innerHeight };
   line.l.style.setProperty('--rw', sw + 'px');
   line.ticks.forEach(t => t.remove()); line.ticks = L.slice(1).map(o => { const t = document.createElement('i'); t.className = 'up-rl-tick'; t.style.left = (o.x - 1) + 'px'; line.l.appendChild(t); return t; });
   UPH.cur = -2; UPH.tc = null;
@@ -3577,7 +3602,7 @@ function upRailUpdate() {
 let upTick = false;
 addEventListener('scroll', () => {
   if (upTick) return; upTick = true;
-  requestAnimationFrame(() => { upTick = false; upRailUpdate(); upCondense(); });
+  requestAnimationFrame(() => { upTick = false; upRailUpdate(); upCondense(); upRailAuto(); });
 }, { passive: true });
 /* re-cache: after every render (the rail's children are replaced), on width or height change of the timeline, on font load */
 let upCacheT = 0;
@@ -3597,7 +3622,7 @@ rail.addEventListener('click', e => {
   t.dispatchEvent(new CustomEvent('up:arrive', { bubbles: true }));
 });
 document.getElementById('upTc').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'instant' }));
-upMonoSize(); upLinkInd(); upCondense(); upSheen();
+upMonoSize(); upLinkInd(); upCondense(); upSheen(); upRailShow(true);
 /* === end up head === */
 
 /* ── IMAGE CACHE ──────────────────────────
@@ -4126,7 +4151,7 @@ function upGridWatch() {
   if (!upGridIO) { tl.querySelectorAll('.tile > img').forEach(im => upTileReady(im, 2)); return; }
   upGridIO.disconnect(); tl.querySelectorAll('.tile').forEach(b => upGridIO.observe(b));
 }
-UP.light(tl, '[id^="c-party"] .tile');   /* pointer light only on the party tiles (owner's choice); the hover lift stays everywhere */
+/* no pointer light on the tiles (owner's choice); the hover lift stays everywhere */
 const upCkTpl = (() => { const s = document.createElement('span'); s.className = 'ck'; s.innerHTML = '<svg viewBox="0 0 28 28" aria-hidden="true"><circle class="c0" cx="14" cy="14" r="12"/><path class="tk" d="M8.6 14.4l3.6 3.5 7.2-7.6"/></svg>'; return s; })();
 function upCheck() { return upCkTpl.cloneNode(true); }
 
