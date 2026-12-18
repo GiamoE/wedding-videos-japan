@@ -1,0 +1,439 @@
+{
+ "photos": [
+  {
+   "id": "bfbc6704f7",
+   "w": 1200,
+   "h": 1800,
+   "time": "2026-08-29T13:24:57",
+   "chapter": "setting",
+   "opener": true,
+   "large": true
+  },
+  {
+   "id": "ae66c49b82",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T12:01:01",
+   "chapter": "setting",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "ccc9955274",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T15:34:47",
+   "chapter": "setting",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "b11e211077",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T17:01:26",
+   "chapter": "ceremony",
+   "opener": true,
+   "large": true
+  },
+  {
+   "id": "aadef1e380",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T16:37:47",
+   "chapter": "ceremony",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "a877ec963c",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T16:37:48",
+   "chapter": "ceremony",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "c6bc3aa8cd",
+   "w": 1800,
+   "h": 1210,
+   "time": "2026-08-29T16:38:06",
+   "chapter": "ceremony",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "bdfd0bff7d",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T17:21:33",
+   "chapter": "congrats",
+   "opener": true,
+   "large": true
+  },
+  {
+   "id": "c6cf9b2424",
+   "w": 1800,
+   "h": 1197,
+   "time": "2026-08-29T17:12:20",
+   "chapter": "congrats",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "ca84456998",
+   "w": 1800,
+   "h": 1197,
+   "time": "2026-08-29T17:12:30",
+   "chapter": "congrats",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "bd9adc0731",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T17:17:18",
+   "chapter": "congrats",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "c580bf9a8c",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T18:33:42",
+   "chapter": "garden",
+   "opener": true,
+   "large": true
+  },
+  {
+   "id": "b20c032ee8",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T17:30:58",
+   "chapter": "garden",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "c421c4c539",
+   "w": 1800,
+   "h": 1210,
+   "time": "2026-08-29T17:33:11",
+   "chapter": "garden",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "b406327952",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T17:37:00",
+   "chapter": "garden",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "c67ad66af5",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T19:49:59",
+   "chapter": "dinner",
+   "opener": true,
+   "large": true
+  },
+  {
+   "id": "c5ff064eee",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T19:49:57",
+   "chapter": "dinner",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "be93a094bb",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T20:00:23",
+   "chapter": "dinner",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "b3b31934f5",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T20:00:36",
+   "chapter": "dinner",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "bac2f25a0c",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T23:17:13",
+   "chapter": "cake",
+   "opener": true,
+   "large": true
+  },
+  {
+   "id": "b34913e443",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T23:19:52",
+   "chapter": "cake",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "bfce906bbd",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T23:28:03",
+   "chapter": "cake",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "c12299ec7c",
+   "w": 1800,
+   "h": 1211,
+   "time": "2026-08-30T00:01:29",
+   "chapter": "party",
+   "opener": true,
+   "large": true
+  },
+  {
+   "id": "b4aa3e927b",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T21:02:06",
+   "chapter": "party",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "bc1d46834b",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T21:11:43",
+   "chapter": "party",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "c9e2327f1f",
+   "w": 1800,
+   "h": 1201,
+   "time": "2026-08-29T21:18:27",
+   "chapter": "party",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "b1130d31c0",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T16:04:14",
+   "chapter": "dress",
+   "opener": true,
+   "large": true
+  },
+  {
+   "id": "b628a1bacf",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T15:36:40",
+   "chapter": "dress",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "c7bd7eec5d",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T12:59:00",
+   "chapter": "ready",
+   "opener": true,
+   "large": true
+  },
+  {
+   "id": "ad03f240f6",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T12:43:00",
+   "chapter": "ready",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "ad06b5b89f",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T13:42:01",
+   "chapter": "ready",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "a63825dd8e",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-08-29T13:47:03",
+   "chapter": "ready",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "a52c7583c8",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-09-05T12:19:34",
+   "chapter": "second",
+   "opener": true,
+   "large": true
+  },
+  {
+   "id": "a417b16e17",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-09-05T11:35:27",
+   "chapter": "second",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "abeb2b8137",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-09-05T12:21:33",
+   "chapter": "second",
+   "opener": false,
+   "large": false
+  },
+  {
+   "id": "ae77663c96",
+   "w": 1800,
+   "h": 1200,
+   "time": "2026-09-05T12:54:11",
+   "chapter": "second",
+   "opener": false,
+   "large": false
+  }
+ ],
+ "chapters": [
+  {
+   "key": "setting",
+   "name": "Landgoed Tespelduyn",
+   "number": 1,
+   "opener": "bfbc6704f7"
+  },
+  {
+   "key": "ceremony",
+   "name": "Husband and Wife",
+   "number": 2,
+   "opener": "b11e211077"
+  },
+  {
+   "key": "congrats",
+   "name": "Just Married",
+   "number": 3,
+   "opener": "bdfd0bff7d"
+  },
+  {
+   "key": "garden",
+   "name": "Photoshoot",
+   "number": 4,
+   "opener": "c580bf9a8c"
+  },
+  {
+   "key": "dinner",
+   "name": "Dinner and Quite a Few Drinks",
+   "number": 5,
+   "opener": "c67ad66af5"
+  },
+  {
+   "key": "cake",
+   "name": "Cutting the Cake",
+   "number": 6,
+   "opener": "bac2f25a0c"
+  },
+  {
+   "key": "party",
+   "name": "Time to Party :)",
+   "number": 7,
+   "opener": "c12299ec7c"
+  },
+  {
+   "key": "dress",
+   "name": "The Dress",
+   "number": 8,
+   "opener": "b1130d31c0"
+  },
+  {
+   "key": "ready",
+   "name": "Getting Ready",
+   "number": 9,
+   "opener": "c7bd7eec5d"
+  },
+  {
+   "key": "second",
+   "name": "The Tea Ceremony",
+   "number": 10,
+   "opener": "a52c7583c8"
+  }
+ ],
+ "texts": [
+  {
+   "photo": "c9d48604c2",
+   "heading": "A one of a kind dress",
+   "body": "A special kind of dress for a special kind of bride. Uyên cherishes the name Vuong a lot, which is why she had the ideogram woven into this dress."
+  },
+  {
+   "photo": "b56625fe35",
+   "heading": "My beautiful bride!",
+   "body": "I will always continue to fall in love with you."
+  },
+  {
+   "photo": "b11e211077",
+   "heading": "That laugh.",
+   "body": "If you were there, you knew this moment had tears and laughter. Her smile captures what we were feeling."
+  },
+  {
+   "photo": "b501f555f2",
+   "heading": "We have each other",
+   "body": "Standing at the altar, the nerves were most definitely present. But reading our vows, just holding and seeing only each other, made those nerves disappear, as we have each other."
+  },
+  {
+   "photo": "bc9010a782",
+   "heading": "After the long speech",
+   "body": "I had to give my flowers to those important to me. Hope you have all enjoyed the pandan cake."
+  },
+  {
+   "photo": "c7a3a17024",
+   "heading": "Beautiful company",
+   "body": "Forever grateful for the family and the chosen family that we have. A nice close-up with KZ."
+  }
+ ],
+ "large_only": [
+  "bfbc6704f7",
+  "b11e211077",
+  "bdfd0bff7d",
+  "c580bf9a8c",
+  "c67ad66af5",
+  "bac2f25a0c",
+  "c12299ec7c",
+  "b1130d31c0",
+  "c7bd7eec5d",
+  "a52c7583c8",
+  "c9d48604c2",
+  "b56625fe35",
+  "b501f555f2",
+  "bc9010a782",
+  "c7a3a17024"
+ ]
+}

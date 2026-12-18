@@ -162,6 +162,9 @@ body.selecting { padding-bottom: 96px; }
 .selbar button[disabled] { opacity: .55; cursor: default; }
 .selbar button.ghost { background: transparent; color: var(--gold); border-color: var(--border); }
 .views button.sel-btn { border-color: var(--gold); color: var(--gold); }
+.views a.extra-btn { flex: none; white-space: nowrap; font-family: 'Cinzel', serif; font-size: 10px; font-weight: 500; letter-spacing: .16em; text-decoration: none;
+  padding: 8px 15px; border: 1px solid var(--gold); color: var(--bg); background: var(--gold); transition: all .22s; }
+.views a.extra-btn:hover, .views a.extra-btn:focus-visible { background: transparent; color: var(--gold); }
 body.selecting .views button.sel-btn { background: var(--gold); color: var(--bg); }
 
 /* moments, wall, favourites */
@@ -253,6 +256,7 @@ body[data-view="wall"] .hour-h { padding: 8px 4px 3px; font-size: 14px; } body[d
   <button data-v="all" data-i18n="v_all">ALL PHOTOS</button>
   <button class="play-btn" id="playBtn" data-i18n="v_play">▶ PLAY THE DAY</button>
   <button class="sel-btn" id="selBtn" data-i18n="sel_btn">↓ SELECT &amp; DOWNLOAD</button>
+  <a class="extra-btn" href="../extra/index.html" data-i18n="v_extra">✦ PHOTOS EXTRA</a>
 </div>
 <nav class="rail" id="rail" aria-label="Jump to a chapter"></nav>
 </div>
@@ -277,7 +281,7 @@ body[data-view="wall"] .hour-h { padding: 8px 4px 3px; font-size: 14px; } body[d
 /* ── TEXT ─────────────────────────────── */
 const T = {
   en: { nav_home:'Home', nav_thanks:'Thanks', nav_photos:'Photos', eyebrow:'Our Wedding', heading:'The Story of the Day',
-        sel_btn:'↓ SELECT & DOWNLOAD', sel_one:'○ SELECT', sel_on:'✓ SELECTED', sel_hint:'Tap the circle to select, tap the photo to enlarge', sel_hint0:'Tap the photos you want to download', sel_n:'{n} selected · originals, about {s}', sel_dl:'DOWNLOAD', sel_busy:'PREPARING', sel_clear:'CLEAR', sel_done:'CLOSE', sel_max:'You can download up to 100 photos at a time', v_story:'THE STORY', v_all:'ALL PHOTOS', v_moments:'MOMENTS', v_wall:'THE WHOLE WALL', v_favs:'MY FAVOURITES', v_play:'▶ PLAY THE DAY',
+        sel_btn:'↓ SELECT & DOWNLOAD', sel_one:'○ SELECT', sel_on:'✓ SELECTED', sel_hint:'Tap the circle to select, tap the photo to enlarge', sel_hint0:'Tap the photos you want to download', sel_n:'{n} selected · originals, about {s}', sel_dl:'DOWNLOAD', sel_busy:'PREPARING', sel_clear:'CLEAR', sel_done:'CLOSE', sel_max:'You can download up to 100 photos at a time', v_story:'THE STORY', v_all:'ALL PHOTOS', v_moments:'MOMENTS', v_wall:'THE WHOLE WALL', v_favs:'MY FAVOURITES', v_play:'▶ PLAY THE DAY', v_extra:'✦ PHOTOS EXTRA', 
         n_story:'The day in ten chapters. Tap a photo to see it full screen and download the original.', n_all:'Every photo, chapter by chapter. Tap one to open it, then download the original in full quality.',
         n_moments:'Photos taken seconds apart are bundled. Tap a moment to step through it.', n_wall:'The whole day at a glance. Find your moment, then tap to open it.',
         n_favs:'Tap the heart on any photo to keep it here. Your favourites stay on this device.',
@@ -288,7 +292,7 @@ const T = {
         photos:'photos', videos:'videos', undated:'More Moments', undated_sub:'time unknown',
         dl:'DOWNLOAD', dl_busy:'DOWNLOADING', q_preview:'PREVIEW', q_loading:'LOADING ORIGINAL', q_original:'ORIGINAL QUALITY', q_video:'VIDEO', locale:'en-GB' },
   nl: { nav_home:'Home', nav_thanks:'Bedankt', nav_photos:"Foto's", eyebrow:'Onze Bruiloft', heading:'Het Verhaal van de Dag',
-        sel_btn:'↓ SELECTEER & DOWNLOAD', sel_one:'○ SELECTEER', sel_on:'✓ GESELECTEERD', sel_hint:'Tik op het rondje om te selecteren, op de foto om te vergroten', sel_hint0:"Tik op de foto's die je wilt downloaden", sel_n:'{n} geselecteerd · originelen, ongeveer {s}', sel_dl:'DOWNLOAD', sel_busy:'BEZIG', sel_clear:'WISSEN', sel_done:'SLUITEN', sel_max:"Je kunt maximaal 100 foto's tegelijk downloaden", v_story:'HET VERHAAL', v_all:"ALLE FOTO'S", v_moments:'MOMENTEN', v_wall:'DE HELE WAND', v_favs:'MIJN FAVORIETEN', v_play:'▶ SPEEL DE DAG AF',
+        sel_btn:'↓ SELECTEER & DOWNLOAD', sel_one:'○ SELECTEER', sel_on:'✓ GESELECTEERD', sel_hint:'Tik op het rondje om te selecteren, op de foto om te vergroten', sel_hint0:"Tik op de foto's die je wilt downloaden", sel_n:'{n} geselecteerd · originelen, ongeveer {s}', sel_dl:'DOWNLOAD', sel_busy:'BEZIG', sel_clear:'WISSEN', sel_done:'SLUITEN', sel_max:"Je kunt maximaal 100 foto's tegelijk downloaden", v_story:'HET VERHAAL', v_all:"ALLE FOTO'S", v_moments:'MOMENTEN', v_wall:'DE HELE WAND', v_favs:'MIJN FAVORIETEN', v_play:'▶ SPEEL DE DAG AF', v_extra:"✦ FOTO'S EXTRA", 
         n_story:'De dag in tien hoofdstukken. Tik op een foto om hem schermvullend te zien en het origineel te downloaden.', n_all:"Alle foto's, hoofdstuk voor hoofdstuk. Tik op een foto om hem te openen en download het origineel in volle kwaliteit.",
         n_moments:"Foto's die seconden na elkaar zijn gemaakt, zijn gebundeld. Tik op een moment om erdoorheen te bladeren.", n_wall:'De hele dag in één oogopslag. Zoek je moment en tik om het te openen.',
         n_favs:'Tik op het hartje bij een foto om hem hier te bewaren. Je favorieten blijven op dit apparaat.',
@@ -299,7 +303,7 @@ const T = {
         photos:"foto's", videos:"video's", undated:'Meer Momenten', undated_sub:'tijd onbekend',
         dl:'DOWNLOAD', dl_busy:'DOWNLOADEN', q_preview:'VOORBEELD', q_loading:'ORIGINEEL LADEN', q_original:'ORIGINELE KWALITEIT', q_video:'VIDEO', locale:'nl-NL' },
   it: { nav_home:'Home', nav_thanks:'Grazie', nav_photos:'Foto', eyebrow:'Il Nostro Matrimonio', heading:'La Storia della Giornata',
-        sel_btn:'↓ SELEZIONA E SCARICA', sel_one:'○ SELEZIONA', sel_on:'✓ SELEZIONATA', sel_hint:'Tocca il cerchio per selezionare, la foto per ingrandire', sel_hint0:'Tocca le foto che vuoi scaricare', sel_n:'{n} selezionate · originali, circa {s}', sel_dl:'SCARICA', sel_busy:'PREPARAZIONE', sel_clear:'SVUOTA', sel_done:'CHIUDI', sel_max:'Puoi scaricare fino a 100 foto alla volta', v_story:'LA STORIA', v_all:'TUTTE LE FOTO', v_moments:'MOMENTI', v_wall:'TUTTA LA PARETE', v_favs:'I MIEI PREFERITI', v_play:'▶ RIVIVI LA GIORNATA',
+        sel_btn:'↓ SELEZIONA E SCARICA', sel_one:'○ SELEZIONA', sel_on:'✓ SELEZIONATA', sel_hint:'Tocca il cerchio per selezionare, la foto per ingrandire', sel_hint0:'Tocca le foto che vuoi scaricare', sel_n:'{n} selezionate · originali, circa {s}', sel_dl:'SCARICA', sel_busy:'PREPARAZIONE', sel_clear:'SVUOTA', sel_done:'CHIUDI', sel_max:'Puoi scaricare fino a 100 foto alla volta', v_story:'LA STORIA', v_all:'TUTTE LE FOTO', v_moments:'MOMENTI', v_wall:'TUTTA LA PARETE', v_favs:'I MIEI PREFERITI', v_play:'▶ RIVIVI LA GIORNATA', v_extra:'✦ FOTO EXTRA', 
         n_story:"La giornata in dieci capitoli. Tocca una foto per vederla a tutto schermo e scaricare l'originale.", n_all:"Tutte le foto, capitolo per capitolo. Tocca una foto per aprirla e scarica l'originale in piena qualità.",
         n_moments:'Le foto scattate a pochi secondi di distanza sono raggruppate. Tocca un momento per sfogliarlo.', n_wall:"Tutta la giornata in un colpo d'occhio. Trova il tuo momento e tocca per aprirlo.",
         n_favs:'Tocca il cuore su una foto per conservarla qui. I preferiti restano su questo dispositivo.',
@@ -310,7 +314,7 @@ const T = {
         photos:'foto', videos:'video', undated:'Altri Momenti', undated_sub:'orario sconosciuto',
         dl:'SCARICA', dl_busy:'SCARICAMENTO', q_preview:'ANTEPRIMA', q_loading:'CARICO ORIGINALE', q_original:'QUALITÀ ORIGINALE', q_video:'VIDEO', locale:'it-IT' },
   vi: { nav_home:'Trang chủ', nav_thanks:'Cảm ơn', nav_photos:'Ảnh', eyebrow:'Đám Cưới Của Chúng Tôi', heading:'Câu Chuyện Ngày Cưới',
-        sel_btn:'↓ CHỌN & TẢI VỀ', sel_one:'○ CHỌN', sel_on:'✓ ĐÃ CHỌN', sel_hint:'Chạm vào vòng tròn để chọn, chạm vào ảnh để phóng to', sel_hint0:'Chạm vào những ảnh bạn muốn tải về', sel_n:'Đã chọn {n} · bản gốc, khoảng {s}', sel_dl:'TẢI VỀ', sel_busy:'ĐANG CHUẨN BỊ', sel_clear:'XÓA', sel_done:'ĐÓNG', sel_max:'Mỗi lần tải tối đa 100 ảnh', v_story:'CÂU CHUYỆN', v_all:'TẤT CẢ ẢNH', v_moments:'KHOẢNH KHẮC', v_wall:'TOÀN CẢNH', v_favs:'ẢNH YÊU THÍCH', v_play:'▶ PHÁT LẠI NGÀY CƯỚI',
+        sel_btn:'↓ CHỌN & TẢI VỀ', sel_one:'○ CHỌN', sel_on:'✓ ĐÃ CHỌN', sel_hint:'Chạm vào vòng tròn để chọn, chạm vào ảnh để phóng to', sel_hint0:'Chạm vào những ảnh bạn muốn tải về', sel_n:'Đã chọn {n} · bản gốc, khoảng {s}', sel_dl:'TẢI VỀ', sel_busy:'ĐANG CHUẨN BỊ', sel_clear:'XÓA', sel_done:'ĐÓNG', sel_max:'Mỗi lần tải tối đa 100 ảnh', v_story:'CÂU CHUYỆN', v_all:'TẤT CẢ ẢNH', v_moments:'KHOẢNH KHẮC', v_wall:'TOÀN CẢNH', v_favs:'ẢNH YÊU THÍCH', v_play:'▶ PHÁT LẠI NGÀY CƯỚI', v_extra:'✦ ẢNH ĐẶC BIỆT', 
         n_story:'Ngày cưới qua mười chương. Chạm vào ảnh để xem toàn màn hình và tải bản gốc.', n_all:'Tất cả ảnh, theo từng chương. Chạm vào ảnh để mở, rồi tải bản gốc với chất lượng đầy đủ.',
         n_moments:'Những ảnh chụp cách nhau vài giây được gom lại. Chạm vào một khoảnh khắc để xem lần lượt.', n_wall:'Cả ngày trong một cái nhìn. Tìm khoảnh khắc của bạn rồi chạm để mở.',
         n_favs:'Chạm vào trái tim trên ảnh để lưu vào đây. Ảnh yêu thích được lưu trên thiết bị này.',
